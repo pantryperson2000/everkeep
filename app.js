@@ -112,7 +112,7 @@ function sheet(){let h;if(dr.cat!=null)h=catSheet();else if(dr.mode==='view')h=v
  else{const i=dr.i,has=dr.mode==='edit'||dr.raw.trim()||dr.pre;h=bar3(XB,dr.mode==='edit'?'Edit':dr.pre?'New '+esc(K[i.kind].n):dr.ctx==='track'?'Track':dr.ctx==='save'?'Save':'New',OKB('save','Save',i.title))+
   (dr.mode==='edit'||dr.pre===2?'':`<textarea id="raw" aria-label="What do you want to keep?" placeholder="Type it, or paste a link">${esc(dr.raw)}</textarea><section id="try" ${has?'hidden':''}><div class="box ai-only" style="margin-bottom:20px"><button class="row do" data-a="snap"><span class="dot" style="--b:#0071e3">${ic(GLY.camera)}</span><span>Use a Photo<small>A receipt, bill or ticket. Claude reads it and fills this in.</small></span></button></div><p class="lab">Or tap an example</p><div class="box">${(TRY[dr.ctx]||[TRY.track[0],TRY.track[1],TRY.save[0],TRY.save[1]]).map(x=>`<button class="row plain" data-a="try"><span>${x}</span>${CH}</button>`).join('')}</div></section>`)+
   `<div id="rest" style="display:${has?'grid':'none'};gap:20px;grid-template-columns:minmax(0,1fr)"><div class="pre" id="pre">${prev(i)}</div><div><p class="lab" id="guess">${guess(i)}</p><div class="chips" id="kc" role="group" aria-label="Type">${kchips(i.kind)}</div></div><div id="form" style="display:grid;gap:20px;grid-template-columns:minmax(0,1fr)">${fields(i)}</div></div>`}
- dlg.innerHTML=`<div class="dim"></div><div class="sheet">${h}</div>`;dlg.classList.remove('up');if(!dlg.open)dlg.showModal();showKind()}
+ dlg.innerHTML=`<div class="dim"></div><div class="sheet">${h}</div>`;dlg.classList.remove('up');if(!dlg.open)dlg.showModal();showKind();if(dr.mode==='view'&&vidOf(dr.i)){const i=dr.i;setTimeout(()=>{if(dr?.i===i&&!shutting)loadVid(i)},calm()?0:420)}}
 
 function catSheet(){const c=dr.c,k=dr.cat,b=K[k],w=SWS[c.ci],st=w?sty(w[1],w[2],w[3]):kc(k||'sub');
  return bar3(XB,k?'Category':'New Category',OKB('catsave','Save',c.n))+`<div style="display:grid;justify-items:center"><span class="tile" id="ct" ${st.replace('style="','style="width:84px;height:84px;border-radius:24px;')}>${ic(GLY[c.ic]||b?.i||GLY.star).replace('class="ic"','class="ic" style="width:46px;height:46px"')}</span></div>
@@ -176,7 +176,6 @@ async function change(i,o,msg,dir=1){if(busyCard)return;const old={...i};if(dlg.
 const press1=(e,ok)=>e.parentElement.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',b===e));
 const A={
 go:e=>go(e.dataset.t), page(e){push(e.dataset.p)}, back(){pop()},
-play(e){if(dlg.open)playIn(dr?.i);else{const i=byId(e.dataset.id);A.open(e);setTimeout(()=>playIn(i),calm()?0:380)}},
 add(e){if(dlg.open)return;dr=blank();const k=e.dataset?.k;if(k&&K[k]){dr.pre=1;dr.man.kind=1;dr.i.kind=k;dr.ctx=K[k].g}present(e);if(!PHONE.matches)$('#raw').focus({preventScroll:true})}, close(){shut()}, undo(){const u=und;und=null;hush();u?.()},
 open(e){if(dlg.open)return;const i=byId(e.dataset.id);if(i){dr={mode:'view',raw:'',man:{},i:{...i}};present(e.querySelector?.('.pic,.tile')||e.closest?.('.card')||e)}},
 edit(e){const i=dlg.open&&dr?.i||byId(e.dataset.id);if(!i)return;const was=dlg.open&&!shutting;const f=e.dataset.f;dr={mode:'edit',raw:'',man:{},i:{...i}};if(was){sheet();reveal()}else present(e);if(f&&$('#f-'+f)){$('#f-'+f).focus({preventScroll:true});$('#f-'+f).closest('.row').scrollIntoView({block:'center'})}},
