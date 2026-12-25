@@ -34,10 +34,11 @@ function can(i){const a=[],t=T(i),s=isSoon(i),nx=i.every&&i.date?day(next(i)):''
   if(!i.date)a.push(['edit','Add a Date',IC.cal,'So it shows up on Today in time.',BL,'date']);
   else{if(DL)a.push(['ics','Add to Phone Calendar',IC.cal,`Saves a calendar file with an alert ${lead(i.kind)}. Open it to add it.`,BL]);a.push([gcal(i),DL?'Add to Google Calendar':'Add to Calendar',IC.cal,'Opens Google Calendar.',BL])}}
  if(t&&i.done)a.push(['reopen','Bring It Back',IC.undo,'Puts it back on your list.',BL]);
- if(/^https:\/\//.test(i.url||''))a[t?'push':'unshift']([esc(i.url),GO[i.kind]?.[0]||'Open Link',IC.link,esc(host(i.url)),BL]);
+ const vd=vidOf(i);if(/^https:\/\//.test(i.url||''))a[t?'push':'unshift']([esc(i.url),vd?(vd.n?'Open in '+vd.n:'Open Link'):GO[i.kind]?.[0]||'Open Link',IC.link,esc(host(i.url)),BL]);
  else if(i.kind==='video')a.unshift([esc(find('https://www.youtube.com/results?search_query=',i)),'Find It on YouTube',IC.find,'There is no link saved yet.',BL]);
  else if(/^(recipe|article|product)$/.test(i.kind))a.unshift([esc(find('https://www.google.com/search?q=',i)),'Search the Web',IC.find,'There is no link saved yet.',BL]);
  if(i.kind==='place')a.unshift([maps(i),'Open in Maps',IC.pin,i.place?esc(i.place):'Finds it by name.',GR]);
+ if(vd)a.unshift(['play','Watch Here',PLAY,'Plays right in this card.',RE]);
  if(!t){if(i.kind==='product')a.push(['bought','I Bought It',K.product.i,'Starts tracking its warranty.',GR]);a.push(['planit',GO[i.kind]?.[1]||'Make a Plan',IC.cal,'Shows up on Today when it\'s time.',OR])}
  return a}
 const lead=k=>{const v=getc('lead.'+k,7);return low(LEAD.find(l=>l[0]===v)?.[1]||'1 week before')};
@@ -53,7 +54,7 @@ const FL={date:{sub:'Next payment',bill:'Due date',war:'Covered until',doc:'Expi
 const FS1=k=>K[k].g==='track'?(k==='war'?['date','amt']:k==='doc'?['date']:k==='sub'||k==='bill'?['date','every','amt']:['date','time','every','amt']):k==='place'?['place']:k==='product'?['amt']:[];
 function viewSheet(i){const t=T(i),m=mon(i),val={date:i.date&&fmt(i.date,{weekday:'short',month:'short',day:'numeric'}),every:i.every?EV[i.every]:t?'Never':'',amt:i.amt?money(i.amt):'',time:clock(i.time),place:i.place,url:i.url&&host(i.url),note:''};
  const up=t&&!i.done&&i.every&&i.date?[0,1,2,3].map(k=>iso(step(i,k))):[];
- return bar3(XB,esc(K[i.kind].n),`<button class="x txt" data-a="edit">Edit</button>`)+`<div id="pre">${hero2(i)}</div>${nextBox(i)}
+ return bar3(XB,esc(K[i.kind].n),`<button class="x txt" data-a="edit">Edit</button>`)+`<div id="pre">${heroV(i)}</div>${nextBox(i)}
  <div class="box">${can(i).map(actRow(i)).join('')}</div>
  ${m&&!i.done?`<section><h3 class="lab">${i.kind==='bill'?'What it adds up to':'What it costs you'}</h3><div class="box stats">${[[money(m*12/365.25),'a day'],[money(m,m>=100),'a month'],[money(m*12,1),'a year']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div></section>`:''}
  ${up.length?`<section><h3 class="lab">${i.amt?'Next payments':'Coming up'}</h3><div class="box line" ${kc(i.kind)}>${up.map(d=>`<div><i></i><b>${fmt(d,{month:'short',day:'numeric'}).replace(/,? \d{4}$/,'')}</b>${i.amt?`<span>${money(i.amt)}</span>`:''}</div>`).join('')}</div></section>`:''}

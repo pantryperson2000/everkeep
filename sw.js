@@ -1,5 +1,5 @@
 /* newest version when online, last saved version when offline */
-const C='everkeep-1',F=['./','index.html','style.css','home.css','core.js','glass.js','toggle.js','morph.js','detail.js','calendar.js','account.js','app.js','home.js','touch.js','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='everkeep-2',F=['./','index.html','style.css','home.css','core.js','glass.js','toggle.js','morph.js','video.js','detail.js','calendar.js','account.js','app.js','home.js','touch.js','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('everkeep-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url),own=u.origin===location.origin;if(e.request.method!=='GET'||!own&&!/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))return;

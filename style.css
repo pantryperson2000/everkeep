@@ -411,10 +411,19 @@ html:not([data-ai]) .ai-only,html:not([data-dl]) .dl-only,[data-dl] .no-dl{displ
 .row.plain:has(select){grid-template-columns:auto minmax(0,1fr)}.row .pop{justify-self:end;max-width:100%}.row select{max-width:100%;text-overflow:ellipsis}
 .amt2{display:grid;justify-items:end;line-height:1.2}
 [data-big] .two .vv{display:none}
-/* phone keyboard open: the card sits at the top, in the space above the keyboard */
-.up .sheet{top:8px;bottom:auto;max-height:var(--room,45%);translate:0 0}
+/* phone keyboard open: the card sits just above the keyboard and may use all the room up to the top */
+.up .sheet{top:auto;bottom:calc(8px + var(--gap,46%));max-height:calc(100% - var(--gap,46%) - var(--off,0px) - var(--st,0px) - 16px);translate:0 0}
 /* the orb pouring into the card */
 .pour{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pico{position:absolute;left:0;top:0;width:44px;height:44px;z-index:5;pointer-events:none;color:color-mix(in srgb,var(--ink) calc(var(--ink2,0)*100%),#fff);filter:drop-shadow(0 1px 5px #0000002e)}
 .pico .ic{width:44px;height:44px;stroke-width:2.1}
 .hero.poured .orb{opacity:0}.hero.poured .cap{opacity:0}.hero .cap{transition:opacity .3s}
+/* videos in the card */
+.vid{display:block;width:100%;position:relative;overflow:hidden}
+.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pbtn{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#0000006b;-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);box-shadow:inset 0 0 0 1px #ffffff59,0 8px 24px #0005;transition:transform .5s var(--spring)}
+.pbtn .ic{width:34px;height:34px;fill:currentColor}.vid.dn .pbtn{transform:scale(1.18)}
+.vid.on{background:#000;color:#fff;display:grid;place-items:center}.h2s .vid.on.tall{aspect-ratio:9/16;height:min(66vh,620px);width:auto;max-width:100%;margin-inline:auto}
+.vid.on iframe,.vid.on video{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s}.vid.on.ok iframe,.vid.on.ok video{opacity:1}
+.vid.on p{padding:20px;text-align:center}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid #ffffff40;border-top-color:#fff;animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}

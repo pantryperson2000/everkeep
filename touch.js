@@ -1,6 +1,6 @@
 /* one set of gestures for a finger and a mouse */
 const ctx=$('#ctx');let swiped=0,hand=null,openRow=null;
-const PRESS='.btn,.chip,.pin,.story,.kind,.x,.qa,.sw12,.look,.gly,.pf,.link,.item,button.row,a.row,.cd,.th,.cdn,.me,.switch,.segc,#plus,#back';
+const PRESS='.btn,.chip,.pin,.story,.kind,.x,.qa,.sw12,.look,.gly,.pf,.link,.item,button.row,a.row,.cd,.th,.cdn,.me,.switch,.segc,.vid,#plus,#back';
 /* pressed look: at once for buttons, a beat later for rows so a scroll does not flash them, and never too short to see */
 let pr=null;function letgo(now0){if(!pr)return;const p=pr;pr=null;clearTimeout(p.t);if(now0&&!p.on){p.el.classList.add('dn')}const w=now0?Math.max(0,110-(performance.now()-(p.on||performance.now()))):0;setTimeout(()=>p.el.classList.remove('dn'),w)}
 function pressOn(el,touch){letgo();const p=pr={el,on:0},f=()=>{p.on=performance.now();el.classList.add('dn')};if(touch&&el.matches('.item,.row,.pin,.story,.kind'))p.t=setTimeout(f,70);else f()}
@@ -70,7 +70,7 @@ for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{for(const id
 $('#toast').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const y=e.clientY,t=$('#toast'),mv=x=>{const d=x.clientY-y;t.style.transform=`translateY(${d<0?d:d/6}px)`},up=x=>{removeEventListener('pointermove',mv);t.style.transform='';if(x.clientY-y<-14)hush();else move(t,[{transform:`translateY(${(x.clientY-y)/6}px)`},{transform:'none'}],SP.pop)};addEventListener('pointermove',mv);addEventListener('pointerup',up,{once:true});addEventListener('pointercancel',up,{once:true})});
 
 document.addEventListener('click',e=>{if(performance.now()-swiped<350){if(e.detail){e.preventDefault();return}}const b=e.target.closest('[data-a],.menu a');if(ctx.open){if(b&&ctx.contains(b)&&b.dataset.a){const o={dataset:{...b.dataset},getBoundingClientRect:(r=>()=>r)(ctx.querySelector('.lift').getBoundingClientRect())};shutMenu();A[b.dataset.a]?.(o)}else shutMenu();return}
- if(openRow&&b?.classList.contains('item')&&openRow.contains(b)){shutRow();return}if(b){if(!b.disabled&&b.dataset.a)A[b.dataset.a]?.(b)}else if(e.target.closest('.dim')||e.target===dlg)shut()});
+ if(openRow&&b?.classList.contains('item')&&openRow.contains(b)){shutRow();return}if(b){if(!b.disabled&&b.dataset.a)A[b.dataset.a]?.(b)}else if((e.target.closest('.dim')||e.target===dlg)&&performance.now()-upAt>600)shut()});
 const quiet=t=>{const p=t.dataset.p,v=t.type==='range'?+t.value:t.tagName==='SELECT'&&p.startsWith('lead.')?+t.value:t.value;return[p,v]};
 let nt;document.addEventListener('input',e=>{const t=e.target,v=t.value;
  if(t.id==='raw'){dr.raw=v;typed()}else if(t.id==='q'){q=v;$('[data-a=clear]').hidden=!v;$('#res').innerHTML=results()}

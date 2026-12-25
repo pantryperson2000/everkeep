@@ -1,6 +1,8 @@
 /* home screen version: everything stays on this device */
 const HOME=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 connect=async()=>{out={};keep();sync='Saved on this device';const e=$('#sync');if(e)e.textContent=sync;navigator.storage?.persist?.().catch(()=>{})};
+/* saved videos play inside the card here */
+EMBED=true;
 /* files go to the share sheet on a phone, or download on a computer */
 DL={async save({filename,data}){const type=/\.ics$/.test(filename)?'text/calendar':/\.csv$/.test(filename)?'text/csv':'application/json',f=new File([data],filename,{type});
  if(PHONE.matches&&navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')throw{code:'declined'}}}
