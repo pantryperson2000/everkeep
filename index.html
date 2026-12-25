@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Everkeep</title>
+<meta name="description" content="Track anything with a date and save anything you want to find again.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Everkeep">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script>
+/* settle light or dark before anything is drawn */
+(function(){var h=document.documentElement,c;try{c=(JSON.parse(localStorage.getItem('everkeep.v1')||'{}').cfg||{}).look}catch(e){}var t=/^(light|dark)$/.test(c)?c:h.dataset.theme;h.dataset.mode=(t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'})();
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Nunito:wght@400..900&family=Source+Serif+4:opsz,wght@8..60,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"><i data-s="today"></i><i data-s="track"></i><i data-s="save"></i><i data-s="search"></i><i data-s="account"></i></div>
+<main id="view"></main>
+<div id="edge" aria-hidden="true"></div>
+<div id="edgeT" aria-hidden="true"></div>
+<p id="small" aria-hidden="true"></p>
+<button id="back" class="glass" data-a="back" aria-label="Back"><i class="g1"></i><i class="g2"></i><svg class="ic" viewBox="0 0 24 24"><path d="M14.500 5L7.500 12l7 7"/></svg></button>
+<button id="plus" class="glass" data-a="add" aria-label="Add something"><i class="g1"></i><i class="g2"></i><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<nav id="bar" class="glass" aria-label="Main"><i class="g1"></i><i class="g2"></i><div class="tabs"></div><div class="lens" aria-hidden="true"><div class="tabs"></div></div></nav>
+<dialog id="dlg" aria-label="Details"></dialog>
+<dialog id="ctx" aria-label="Actions"></dialog>
+<input type="file" id="photo" accept="image/*" hidden aria-label="Choose a photo">
+<input type="file" id="shot" accept="image/*" hidden aria-label="Choose a photo to read">
+<input type="file" id="bfile" accept=".json,application/json" hidden aria-label="Choose a backup">
+<div id="toast" role="status" popover="manual"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bend" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="bmap" x="0" y="0" width="10" height="10" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script src="core.js"></script>
+<script src="glass.js"></script>
+<script src="toggle.js"></script>
+<script src="morph.js"></script>
+<script src="detail.js"></script>
+<script src="calendar.js"></script>
+<script src="account.js"></script>
+<script src="app.js"></script>
+<script src="home.js"></script>
+<script src="touch.js"></script>
+</body>
+</html>
