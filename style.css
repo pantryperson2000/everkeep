@@ -428,3 +428,5 @@ html:not([data-ai]) .ai-only,html:not([data-dl]) .dl-only,[data-dl] .no-dl{displ
 .vid .spin{position:relative}.vid.on p{padding:20px;text-align:center}
 .spin{width:30px;height:30px;border-radius:50%;border:3px solid #ffffff40;border-top-color:#fff;animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 .vid.on::after,.vid.on::before{content:none!important;display:none!important}.vid.on iframe,.vid.on video{z-index:2}
+/* themes live inside the Personalization box */
+.thr{overflow:hidden}.thr .ths{margin-inline:-16px;padding-inline:16px;margin-bottom:0}
