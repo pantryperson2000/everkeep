@@ -43,7 +43,7 @@ function can(i){const a=[],t=T(i),s=isSoon(i),nx=i.every&&i.date?day(next(i)):''
  return a}
 const lead=k=>{const v=getc('lead.'+k,7);return low(LEAD.find(l=>l[0]===v)?.[1]||'1 week before')};
 const hero2=i=>T(i)?`<div class="h2c" ${kc(i.kind)}>${ic(K[i.kind].i,'ic ghost')}<span class="bub">${ic(K[i.kind].i)}</span><div><h2>${esc(i.title||'Name')}</h2><p>${i.amt?`${money(i.amt)}${i.every?' '+EV[i.every].toLowerCase():''}`:i.every?EV[i.every]:esc(K[i.kind].n)}</p></div></div>`
- :`<div class="h2s"><div class="pic">${art(i)}</div><h2>${esc(i.title||'Name')}</h2><p class="sub">${esc(K[i.kind].n)}${i.amt?', '+money(i.amt):''}${i.created?', saved '+ago(i.created):''}</p></div>`;
+ :`<div class="h2s"><div class="pic">${cover(i)}</div><h2>${esc(i.title||'Name')}</h2><p class="sub">${esc(K[i.kind].n)}${i.amt?', '+money(i.amt):''}${i.created?', saved '+ago(i.created):''}</p></div>`;
 /* a ring that empties as the date gets closer */
 function ring(i){const n=left(i),per=i.every?MO[i.every]*30.44:i.kind==='war'&&i.created?Math.max(n,(D(i.date)-i.created)/864e5):i.kind==='doc'?365:30,f=i.done?1:n==null?0:clamp(n/per,.03,1),[a,b]=i.done||n==null?['','']:n<0?[-n,-n===1?'day late':'days late']:n<100?[n,n===1?'day':'days']:n<730?[Math.round(n/30.44),'months']:[+(n/365).toFixed(1),'years'];
  return`<span class="ring${n<0&&!i.done?' late':''}" ${kc(i.kind)}><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><circle class="arc" cx="40" cy="40" r="35" pathLength="100" style="--f:${(f*100).toFixed(1)}"/></svg>${a===''?ic(i.done?IC.check:IC.cal):`<b>${a}</b><small>${b}</small>`}</span>`}

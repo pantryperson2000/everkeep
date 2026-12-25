@@ -17,8 +17,8 @@ const TT=id=>`https://www.tiktok.com/player/v1/${id}?rel=0`;
 const vidOf=i=>EMBED&&i.url?clip(i.url):null, PLAY='M8 5.2v13.6L19 12z';
 /* the site's own player sits in the card from the start. The tap must land on its own play button:
    an iPhone refuses to start a video with sound that was started from outside it */
-function heroV(i){const v=vidOf(i);if(!v)return hero2(i);const b=`<div class="pic vid on${v.tall?' tall':''}">${v.pic?`<img src="${esc(v.pic)}" alt="" onerror="this.remove()">`:''}<i class="spin"></i></div>`;
- return T(i)?hero2(i)+`<div class="h2s" style="margin-top:14px">${b}</div>`:hero2(i).replace(/<div class="pic">[\s\S]*?<\/svg><\/div>/,()=>b)}
+function heroV(i){const v=vidOf(i);if(!v)return hero2(i)+(T(i)&&mine(i)?`<div class="h2s" style="margin-top:14px"><div class="pic">${IMG(i.img)}</div></div>`:'');const b=`<div class="pic vid on${v.tall?' tall':''}">${picOf(i)||v.pic?`<img src="${esc(picOf(i)||v.pic)}" alt="" onerror="this.remove()">`:''}<i class="spin"></i></div>`;
+ return T(i)?hero2(i)+`<div class="h2s" style="margin-top:14px">${b}</div>`:hero2(i).replace(/<div class="pic">[\s\S]*?<\/div>/,()=>b)}
 async function loadVid(i){const v=vidOf(i),box=dlg.querySelector('.vid');if(!v||!box||box.dataset.on)return;box.dataset.on=1;
  let src=v.src;if(v.find){try{const r=await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(v.find),{signal:AbortSignal.timeout(6e3)}),o=await r.json(),id=String(o.embed_product_id||'').match(/^\d{8,25}$/);if(id)src=TT(id[0])}catch{}}
  if(!box.isConnected)return;const no=t=>{box.classList.remove('tall');box.innerHTML=`<p>${t}</p>`};if(!src&&!v.file)return no(`This short link can't play here. Use Open in ${v.n} below.`);

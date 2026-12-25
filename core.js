@@ -50,7 +50,8 @@ s(20,'video','15-minute garlic noodles',null,{url:'https://www.youtube.com/watch
 s(24,'place','Cinque Terre coast trail',null,{place:'Cinque Terre, Italy',age:95}),s(25,'note','Gift idea: pottery class for Mum',null,{age:41}),s(26,'video','How to fold a fitted sheet',null,{url:'https://youtube.com/shorts/6QHI4wUwLuo',age:4}),s(27,'article','How to sleep well on a long flight',null,{age:33})];
 let own=[], cfg={}, out={}, uid='', col=null, sync='Connecting…';
 let tab='today', fT='', fS='', q='', pick=0, dr=null, scr={}, tt=0, arm=0;
-const LS='everkeep.v1', keep=()=>{try{localStorage.setItem(LS,JSON.stringify({own,cfg,out,uid}))}catch{}};
+const LS='everkeep.v1', keep=()=>{try{localStorage.setItem(LS,JSON.stringify({own,cfg,out:LOCAL?{}:out,uid}))}catch(e){if(/quota/i.test(e?.name)&&Date.now()-full>15e3){full=Date.now();setTimeout(()=>toast("This device is out of space for Everkeep. Remove a few pictures, or new changes won't be kept."),400)}}};
+let LOCAL=false,full=0;
 try{const c=JSON.parse(localStorage.getItem(LS)||'{}');own=c.own||[];cfg=c.cfg||{};out=c.out||{};uid=c.uid||''}catch{}
 /* a subscription renews by itself, so a payment date that has passed moves on to the next one */
 const rolled=i=>i.kind==='sub'&&i.every&&i.date&&!i.done&&i.date<iso(now())?{...i,date:next(i,now()),dom:i.dom||D(i.date).getDate(),paid:1}:i;

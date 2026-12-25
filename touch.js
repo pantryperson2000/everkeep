@@ -79,7 +79,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&dr&&e.target.matches
 const fromHash=()=>{const h=location.hash.slice(1);return h==='saved'?'save':h};
 addEventListener('hashchange',()=>{const h=fromHash();if(V[h]&&h!==tab)go(h)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){HERO.wake();if(!dr&&!hand&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||''))redraw()}});
-function start(h={}){const kept=!!h?.tab;({tab=tab,fT=fT,fS=fS,q=q,page=page}=h||{});if(tab==='saved')tab='save';const x=fromHash();if(V[x])tab=x;else if(!kept&&V[cfg.start])tab=cfg.start;if(tab!=='account'||!P[page])page='';if(page)document.body.dataset.sub=1;
+function start(h={}){setTimeout(()=>PICS.load(),0);const kept=!!h?.tab;({tab=tab,fT=fT,fS=fS,q=q,page=page}=h||{});if(tab==='saved')tab='save';const x=fromHash();if(V[x])tab=x;else if(!kept&&V[cfg.start])tab=cfg.start;if(tab!=='account'||!P[page])page='';if(page)document.body.dataset.sub=1;
  HERO.init();applyCfg();setTimeout(()=>POUR.init(),350);aim(TABS.findIndex(t=>t[0]===tab),true);draw();enter(0);if(h?.dr){dr=h.dr;sheet()}connect()}
 window.claude?.hot?.snapshot?.(()=>({tab,fT,fS,q,page,dr}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

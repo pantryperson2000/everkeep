@@ -2,14 +2,14 @@
 const HOME=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 connect=async()=>{out={};keep();sync='Saved on this device';const e=$('#sync');if(e)e.textContent=sync;navigator.storage?.persist?.().catch(()=>{})};
 /* saved videos play inside the card here */
-EMBED=true;
+EMBED=true;LOCAL=true;
 /* files go to the share sheet on a phone, or download on a computer */
 DL={async save({filename,data}){const type=/\.ics$/.test(filename)?'text/calendar':/\.csv$/.test(filename)?'text/csv':'application/json',f=new File([data],filename,{type});
  if(PHONE.matches&&navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')throw{code:'declined'}}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}};
 document.documentElement.toggleAttribute('data-dl',true);
 /* a copy to keep somewhere safe, and a way back from it */
-const data0=P.data[1];P.data[1]=()=>GP('Backup',`<button class="row plain" data-a="bsave"><span>Back Up<small>Saves a file with all your things and settings</small></span></button><button class="row plain" data-a="bload"><span>Restore a Backup<small>Adds back everything from that file</small></span></button>`,'Your things are only on this device. Back up now and then, because deleting the app can erase them.')+data0()+GP('',`<div class="row plain"><span>App Version</span><span class="val">7</span></div>`,'To get the newest version, close the app fully and open it again with internet.');
+const data0=P.data[1];P.data[1]=()=>GP('Backup',`<button class="row plain" data-a="bsave"><span>Back Up<small>Saves a file with all your things and settings</small></span></button><button class="row plain" data-a="bload"><span>Restore a Backup<small>Adds back everything from that file</small></span></button>`,'Your things are only on this device. Back up now and then, because deleting the app can erase them.')+data0()+GP('',`<div class="row plain"><span>App Version</span><span class="val">8</span></div>`,'To get the newest version, close the app fully and open it again with internet.');
 A.bsave=()=>saveFile(`Everkeep backup ${iso(now())}.json`,JSON.stringify({everkeep:1,own,cfg}),'Backup saved');
 A.bload=()=>$('#bfile').click();
 $('#bfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b;try{b=JSON.parse(await f.text());if(b.everkeep!==1||!Array.isArray(b.own))throw 0}catch{return toast("That isn't an Everkeep backup")}
