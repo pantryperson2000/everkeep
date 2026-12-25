@@ -38,6 +38,7 @@ function can(i){const a=[],t=T(i),s=isSoon(i),nx=i.every&&i.date?day(next(i)):''
  else if(i.kind==='video')a.unshift([esc(find('https://www.youtube.com/results?search_query=',i)),'Find It on YouTube',IC.find,'There is no link saved yet.',BL]);
  else if(/^(recipe|article|product)$/.test(i.kind))a.unshift([esc(find('https://www.google.com/search?q=',i)),'Search the Web',IC.find,'There is no link saved yet.',BL]);
  if(i.kind==='place')a.unshift([maps(i),'Open in Maps',IC.pin,i.place?esc(i.place):'Finds it by name.',GR]);
+ if(EMBED&&!vd&&i.kind==='video')a.unshift(['edit','Paste a Video Link',PLAY,'Then you can watch it right here.',RE,'url']);
  if(vd)a.unshift(['play','Watch Here',PLAY,'Plays right in this card.',RE]);
  if(!t){if(i.kind==='product')a.push(['bought','I Bought It',K.product.i,'Starts tracking its warranty.',GR]);a.push(['planit',GO[i.kind]?.[1]||'Make a Plan',IC.cal,'Shows up on Today when it\'s time.',OR])}
  return a}

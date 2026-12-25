@@ -1,6 +1,6 @@
 /* videos that play inside the card. Only where the page may show other sites; elsewhere the link opens as before */
 let EMBED=false;
-function clip(url){let u;try{u=new URL(url)}catch{return null}if(u.protocol!=='https:')return null;const h=u.hostname.replace(/^(www|m|music)\./,''),p=u.pathname,s=u.searchParams,id=x=>/^[\w-]{6,20}$/.test(x||'')?x:'';let m;
+function clip(url){let u;try{u=new URL(/^\w+:/.test(url)?url:'https://'+url)}catch{return null}if(u.protocol!=='https:')return null;const h=u.hostname.replace(/^(www|m|music)\./,''),p=u.pathname,s=u.searchParams,id=x=>/^[\w-]{6,20}$/.test(x||'')?x:'';let m;
  if(/^(youtube(-nocookie)?\.com|youtu\.be)$/.test(h)){const v=id(h==='youtu.be'?p.split('/')[1]:p==='/watch'?s.get('v'):(m=p.match(/^\/(?:shorts|live|embed|v)\/([^/]+)/))?m[1]:''),l=s.get('list');const t=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(s.get('t')||s.get('start')||'');const at=t?(+t[1]||0)*3600+(+t[2]||0)*60+(+t[3]||0):0;
   if(v)return{n:'YouTube',tall:/^\/shorts/.test(p),pic:`https://i.ytimg.com/vi/${v}/hqdefault.jpg`,src:`https://www.youtube.com/embed/${v}?autoplay=1&playsinline=1&rel=0${at?'&start='+at:''}`};
   if(/^[\w-]{10,60}$/.test(l||''))return{n:'YouTube',src:`https://www.youtube.com/embed/videoseries?list=${l}&playsinline=1`};return null}

@@ -46,8 +46,8 @@ let samples=[
 s(1,'sub','Photo editor free trial',1,{amt:12.99,every:'month',note:'Charges start when the trial ends.'}),s(2,'plan','Dinner with Maya',2,{time:'19:00'}),s(3,'bill','Electricity',4,{amt:84.2,every:'month'}),s(4,'sub','Netflix',6,{amt:15.99,every:'month'}),
 s(5,'sub','Gym',9,{amt:34,every:'month'}),s(6,'sub','Spotify',11,{amt:11.99,every:'month'}),s(7,'oth','Change water filter',13,{every:'half'}),s(8,'sub','Cloud storage',18,{amt:2.99,every:'month'}),s(9,'war','Laptop warranty',24,{amt:1149,note:'Get the hinge checked while it is still covered.'}),
 s(10,'plan','Beach weekend',38),s(11,'doc','Passport',171,{note:'Renewals can take a couple of months.'}),s(12,'war','Washing machine warranty',410,{amt:620}),
-s(20,'video','15-minute garlic noodles',null,{url:'https://www.youtube.com/results?search_query=garlic+noodles',age:63}),s(21,'place','National Tile Museum, Lisbon',null,{place:'Museu Nacional do Azulejo, Lisbon',age:20}),s(22,'recipe','Sunday lemon chicken',null,{age:9,note:'Double the garlic, 50 minutes at 200°C.'}),s(23,'product','Arc floor lamp',null,{amt:129,age:15}),
-s(24,'place','Cinque Terre coast trail',null,{place:'Cinque Terre, Italy',age:95}),s(25,'note','Gift idea: pottery class for Mum',null,{age:41}),s(26,'video','How to fold a fitted sheet',null,{url:'https://www.youtube.com/results?search_query=how+to+fold+a+fitted+sheet',age:4}),s(27,'article','How to sleep well on a long flight',null,{age:33})];
+s(20,'video','15-minute garlic noodles',null,{url:'https://www.youtube.com/watch?v=OSE-lrQEcHQ',age:63}),s(21,'place','National Tile Museum, Lisbon',null,{place:'Museu Nacional do Azulejo, Lisbon',age:20}),s(22,'recipe','Sunday lemon chicken',null,{age:9,note:'Double the garlic, 50 minutes at 200°C.'}),s(23,'product','Arc floor lamp',null,{amt:129,age:15}),
+s(24,'place','Cinque Terre coast trail',null,{place:'Cinque Terre, Italy',age:95}),s(25,'note','Gift idea: pottery class for Mum',null,{age:41}),s(26,'video','How to fold a fitted sheet',null,{url:'https://youtube.com/shorts/6QHI4wUwLuo',age:4}),s(27,'article','How to sleep well on a long flight',null,{age:33})];
 let own=[], cfg={}, out={}, uid='', col=null, sync='Connecting…';
 let tab='today', fT='', fS='', q='', pick=0, dr=null, scr={}, tt=0, arm=0;
 const LS='everkeep.v1', keep=()=>{try{localStorage.setItem(LS,JSON.stringify({own,cfg,out,uid}))}catch{}};
@@ -117,7 +117,7 @@ function art(i){const h=hash(i.title||i.kind),w=(i.title||'').toLowerCase();let[
 const MN='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '), DN='sun mon tue wed thu fri sat'.split(' ');
 function parse(raw){let t=' '+raw.trim()+' ',o={title:'',kind:'',date:'',amt:'',every:'',time:'',url:'',place:'',note:''},m;
  const eat=re=>{m=t.match(re);if(m)t=t.replace(m[0],' ');return m};
- if(eat(/\bhttps?:\/\/\S+|\bwww\.\S+/i))o.url=m[0].replace(/^www/i,'https://www').replace(/^http:/i,'https:');
+ if(eat(/\bhttps?:\/\/\S+|\bwww\.\S+|\b(?:m\.)?(?:youtube\.com|youtu\.be|(?:vm\.|vt\.)?tiktok\.com|instagram\.com|vimeo\.com|fb\.watch)\/\S+/i))o.url=m[0].replace(/^http:/i,'https:').replace(/^(?!https:)/i,'https://').replace(/[.,;:!)\]>]+$/,'');
  let host='',path='';try{const u=new URL(o.url);host=u.hostname.replace(/^www\./,'');path=decodeURIComponent(u.pathname)}catch{if(o.url)o.url=''}
  const low=t.toLowerCase();let warr=null;
  if(eat(/\b(?:with (?:an? )?)?(\d+|one|two|three|five|ten)[ -]?(year|yr|month)s?[ -]?(?:long )?(?:warranty|guarantee)\b/i)){const n={one:1,two:2,three:3,five:5,ten:10}[m[1].toLowerCase()]||+m[1];warr=n*(/^m/i.test(m[2])?1:12)}
@@ -139,7 +139,7 @@ function parse(raw){let t=' '+raw.trim()+' ',o={title:'',kind:'',date:'',amt:'',
  if(warr)d=addM(d||now(),warr);
  if(d)o.date=iso(d);if(o.time&&!o.date)o.date=iso(now());
  o.title=t.replace(/\s+/g,' ').replace(/^[\s,:-]+|(?:\s|\b(?:on|for|by|at|due|expires?|renews?|ends?|every|with)\b|[,:-])+$/gi,'').trim();
- if(!o.title&&host){const p=path.split('/').filter(x=>/[a-z]{3,}[-_ +][a-z]/i.test(x)).pop();o.title=p?p.replace(/\.\w+$/,'').replace(/[-_+]+/g,' '):/youtu/.test(host)?'YouTube video':/tiktok/.test(host)?'TikTok video':/instagram/.test(host)?'Instagram post':host}
+ if(!o.title&&host){const p=/youtu|tiktok|instagram/.test(host)?'':path.split('/').filter(x=>/[a-z]{3,}[-_ +][a-z]/i.test(x)).pop();o.title=p?p.replace(/\.\w+$/,'').replace(/[-_+]+/g,' '):/youtu/.test(host)?'YouTube video':/tiktok/.test(host)?'TikTok video':/instagram/.test(host)?'Instagram post':host}
  if(!/^[a-z][A-Z]/.test(o.title))o.title=o.title.charAt(0).toUpperCase()+o.title.slice(1);
  const H=re=>re.test(host+path),W=re=>re.test(low);
  o.kind=warr||W(/\b(warranty|guarantee)\b/)?'war':W(/\b(passport|licen[sc]e|visa|certificate|id card|registration)\b/)?'doc':
