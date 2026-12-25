@@ -1,6 +1,6 @@
 /* one set of gestures for a finger and a mouse */
 const ctx=$('#ctx');let swiped=0,hand=null,openRow=null;
-const PRESS='.btn,.chip,.pin,.story,.kind,.x,.qa,.sw12,.look,.gly,.pf,.link,.item,button.row,a.row,.cd,.th,.cdn,.me,.switch,.segc,.vid,#plus,#back';
+const PRESS='.btn,.chip,.pin,.story,.kind,.x,.qa,.sw12,.look,.gly,.pf,.link,.item,button.row,a.row,.cd,.th,.mst button,.switch,.segc,.vid,#plus,#back';
 /* pressed look: at once for buttons, a beat later for rows so a scroll does not flash them, and never too short to see */
 let pr=null;function letgo(now0){if(!pr)return;const p=pr;pr=null;clearTimeout(p.t);if(now0&&!p.on){p.el.classList.add('dn')}const w=now0?Math.max(0,110-(performance.now()-(p.on||performance.now()))):0;setTimeout(()=>p.el.classList.remove('dn'),w)}
 function pressOn(el,touch){letgo();const p=pr={el,on:0},f=()=>{p.on=performance.now();el.classList.add('dn')};if(touch&&el.matches('.item,.row,.pin,.story,.kind'))p.t=setTimeout(f,70);else f()}
@@ -59,10 +59,6 @@ view.addEventListener('pointerdown',e=>{const c=e.target.closest('.card.full');i
   if(x.type==='pointerup'&&(Math.abs(dx)>105||Math.abs(v)>.55&&Math.abs(dx)>30&&Math.sign(v)===Math.sign(dx))){const k=byId(c.dataset.id)?.kind;dx>0?A.ok(c,null,1):k==='sub'?A.cancel(c):A.snooze(c);return}
   const w=c.style.transform;c.style.transform='';s1.style.opacity=s2.style.opacity=0;c.style.removeProperty('--st');move(c,[{transform:w},{transform:'none'}],SP.pop)};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
-/* the member card leans toward the finger or the pointer */
-const lean=e=>{const m=e.target.closest?.('.me');if(!m||calm())return;const r=m.getBoundingClientRect(),x=clamp((e.clientX-r.left)/r.width,0,1),y=clamp((e.clientY-r.top)/r.height,0,1),s=m.style;s.setProperty('--ry',((x-.5)*13).toFixed(1)+'deg');s.setProperty('--rx',((.5-y)*11).toFixed(1)+'deg');s.setProperty('--sx',(x*100).toFixed(0)+'%');s.setProperty('--sy2',(y*100).toFixed(0)+'%');m.classList.add('lean')};
-const flat=()=>view.querySelectorAll('.me.lean').forEach(m=>{m.classList.remove('lean');m.style.setProperty('--rx','0deg');m.style.setProperty('--ry','0deg')});
-view.addEventListener('pointerdown',lean);view.addEventListener('pointermove',lean);view.addEventListener('pointerout',e=>{if(e.target.closest?.('.me')&&!e.relatedTarget?.closest?.('.me'))flat()});for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerType!=='mouse'||t==='pointercancel')flat()});
 /* glass lights up under the finger */
 for(const id of['#plus','#back'])$(id).addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect(),s=e.currentTarget.style;s.setProperty('--px',e.clientX-r.left+'px');s.setProperty('--py',e.clientY-r.top+'px');s.setProperty('--glow',1)});
 for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{for(const id of['#plus','#back'])$(id).style.setProperty('--glow',0)});
