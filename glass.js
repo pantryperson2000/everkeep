@@ -85,12 +85,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,R.y*d-gl_FragCoord.y)/d,v=p-c;float cs=co
  gl_FragColor=o;}`;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const HUES={ocean:['Ocean','#1f5bff','#2fd9e6','#5a8bff'],sunset:['Sunset','#ff2f6b','#ffa345','#ff6aa8'],mint:['Mint','#00a88a','#8df0b8','#19c9d9'],grape:['Grape','#6a35ff','#ff6ad5','#9b7bff'],lava:['Lava','#e8230c','#ffb01f','#ff5a3c'],gold:['Gold','#e58a00','#ffe07a','#ffb52e'],candy:['Candy','#ff4fa0','#8fd3ff','#ffb3e0'],night:['Night','#1b2150','#6f7dff','#2c3a8c'],clear:['Clear','#b9c6d6','#f3f7fb','#d8e2ee']};
-/* one theme colors everything: buttons, background, both orbs and your profile. name, orb, light tint, dark tint, text on the dark tint */
-const THM={clear:['Clear','clear','#1c1c1e','#ffffff','#000'],ocean:['Ocean','ocean','#0071e3','#409cff','#fff'],grape:['Grape','grape','#8a35dd','#cf8bff','#000'],candy:['Candy','candy','#d81b67','#ff6ba8','#000'],sunset:['Sunset','sunset','#d4342a','#ff8a5c','#000'],gold:['Gold','gold','#946200','#ffcf40','#000'],mint:['Mint','mint','#007a62','#63e6c4','#000'],lava:['Lava','lava','#c4240f','#ff6f52','#000'],night:['Night','night','#3d48b8','#929cff','#000']};
-/* looks chosen before there was one theme still carry over */
-const OLDT={blue:'ocean',indigo:'night',purple:'grape',pink:'candy',red:'lava',orange:'sunset',yellow:'gold',brown:'gold',green:'mint',mint:'mint',teal:'mint',graphite:'clear'};
-const themeId=()=>Object.hasOwn(THM,cfg.theme||'')?cfg.theme:cfg.orb_track==='clear'||cfg.orb_save==='clear'||cfg.accent==='graphite'?'clear':Object.hasOwn(THM,cfg.orb_track||'')?cfg.orb_track:Object.hasOwn(OLDT,cfg.accent||'')?OLDT[cfg.accent]:'clear';
-const hue=()=>HUES[THM[themeId()][1]], isClear=()=>themeId()==='clear';
+const hue=m=>HUES[cfg['orb_'+m]]||HUES[m==='save'?'sunset':'ocean'], isClear=m=>cfg['orb_'+m]==='clear';
 const HOV=matchMedia('(hover:hover)').matches;
 const HERO={el:document.createElement('div'),sats:new Map,mode:'track',x:0,y:0,vx:0,vy:0,tx:0,ty:0,pr:0,prt:0,wob:.5,bump:0,bv:0,lx:-.7,ly:-.8,px:0,py:0,raf:0,see:false,t:0,last:0,
 init(){const e=this.el;e.className='hero';e.innerHTML=`<canvas></canvas><canvas></canvas><button class="orb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.500v15M4.500 12h15"/></svg></button><p class="cap"></p>`;
@@ -122,8 +117,6 @@ set(mode,items){if(mode!==this.mode){this.sats.clear();this.mode=mode}const boot
  const N=[0,0];[...this.sats.values()].filter(s=>s.gt).sort((a,b)=>a.n-b.n).forEach(s=>{s.ring=s.n%2;s.k=N[s.ring]++});this.N=N;for(const s of this.sats.values())if(s.gt&&s.o==null)s.o=s.k/Math.max(1,N[s.ring])*6.283+s.ring*.9;
  this.btn.setAttribute('aria-label',mode==='track'?'Track something new':'Save something new');this.el.querySelector('.cap').textContent=page?'':mode==='track'?'Tap to track something':'Tap to save something';if(calm())this.frame(0,true);this.wake()},
 land(quiet){this.wob=Math.max(this.wob,.9);this.bv=quiet?.6:-1.3;this.tx=this.ty=0;this.wake();if(this.w)this.frame(performance.now(),false,true)},
-/* a still copy for the page that slides away */
-copy(root){const cs=root.querySelectorAll('.hero canvas');if(!cs.length||!this.w)return;this.frame(performance.now(),false,true);[this.cg,this.cf].forEach((c,n)=>{if(cs[n]){cs[n].width=c.width;cs[n].height=c.height;cs[n].getContext('2d').drawImage(c,0,0)}})},
 gulp(){this.wob=2.8;this.bv=2.4;this.wake()},
 hit(a,b){let h=null;for(const s of this.sats.values()){if(s.g<.5||s.X==null)continue;const inOrb=Math.hypot(s.X-this.cx,s.Y-this.cy)<this.r+4;if(inOrb&&s.z<0)continue;if(Math.hypot(a-s.X,b-s.Y)<Math.max(23,s.S+4)&&(!h||s.z>h.z))h=s}return h},
 wake(){if(!this.raf&&this.see&&!document.hidden&&!calm()&&this.el.isConnected){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t))}},
@@ -133,7 +126,7 @@ frame(ts,once,still){if(!this.w)return;const dt=once?0:clamp((ts-this.last)/1000
  this.pull=clamp((this.pull||0)+((this.poured?1:0)-(this.pull||0))*Math.min(1,dt*(this.poured?16:7)),0,1);if(once&&!this.poured)this.pull=0;const inn=1-this.pull;this.a=(this.a||0)+dt*(cfg.orbV??1);const TT=this.a;
  for(const x of[b,f]){x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,this.w,this.h)}
  const RG=[[Math.min(this.w/2-34,250),this.r*.70,-.20],[Math.min(this.w/2-62,190),this.r*.86,.24]];
- RG.forEach(([A,Bb,ph],j)=>{for(const[x,s,e]of[[b,Math.PI,6.283],[f,0,Math.PI]]){x.beginPath();x.ellipse(this.cx,this.cy,A,Bb,ph,s,e);x.lineWidth=1.300;x.strokeStyle=dark?'#ffffff26':(isClear()?'#8391a540':hue()[1]+'2b');x.stroke()}});
+ RG.forEach(([A,Bb,ph],j)=>{for(const[x,s,e]of[[b,Math.PI,6.283],[f,0,Math.PI]]){x.beginPath();x.ellipse(this.cx,this.cy,A,Bb,ph,s,e);x.lineWidth=1.300;x.strokeStyle=dark?'#ffffff26':(this.mode==='track'?'#1f4bd62b':'#c4204f2b');x.stroke()}});
  for(const[id,s]of this.sats){if(s.wait>0&&dt){s.wait-=dt;continue}if(dt){s.gv+=(150*(s.gt-s.g)-15*s.gv)*dt;s.g+=s.gv*dt}else if(once&&calm())s.g=s.gt;if(!s.gt&&s.g<.02){this.sats.delete(id);continue}
   if(s.gt){const want=s.k/Math.max(1,this.N[s.ring])*6.283+s.ring*.9;let q=(want-s.o)%6.283;if(q>3.1416)q-=6.283;if(q<-3.1416)q+=6.283;s.o+=q*Math.min(1,dt*3)}
   const[A,Bb,ph]=RG[s.ring],th=s.o+TT*(s.ring?-.16:.13),X=Math.cos(th)*A*s.g*inn,Y=Math.sin(th)*Bb*s.g*inn;s.z=Math.sin(th);s.X=this.cx+X*Math.cos(ph)-Y*Math.sin(ph)+this.x*.25;s.Y=this.cy+X*Math.sin(ph)+Y*Math.cos(ph)+this.y*.25;s.S=Math.max(0,s.size*(.9+.17*s.z)*clamp(s.g,0,1.2)*Math.min(1,inn*1.25))}

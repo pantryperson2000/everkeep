@@ -14,8 +14,8 @@ mount(){const m=$('#view .mo');cancelAnimationFrame(this.raf);this.raf=0;if(!m)r
 pop(){this.bv=1.7;this.wob=1.5},
 tick(n){this.raf=0;if(!this.c.isConnected)return;const dt=clamp((n-this.last)/1000,.001,.034);this.last=n;if(!document.hidden&&this.c.getBoundingClientRect().bottom>0)this.draw(dt);this.raf=requestAnimationFrame(t=>this.tick(t))},
 draw(dt){const g=this.gl,u=this.u;if(!g)return;this.t+=dt;for(let i=0;i<2&&dt;i++){const h=dt/2;this.bv+=(-300*this.bump-13*this.bv)*h;this.bump+=this.bv*h;this.wob+=(.35-this.wob)*h*2;this.pr+=(this.prt-this.pr)*Math.min(1,h*14);this.lx=lerp(this.lx,this.gx,Math.min(1,h*7));this.ly=lerp(this.ly,this.gy,Math.min(1,h*7))}
- const T=this.t,w=hue(),a=rgb(w[1]),b=rgb(w[2]),R=this.r*(1-.06*this.pr+clamp(this.bump,-.12,.12));g.viewport(0,0,this.c.width,this.c.height);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,this.bg);
- g.uniform2f(u.R,this.W,this.H);g.uniform1f(u.d,this.d);g.uniform2f(u.c,this.W/2,this.r+14);g.uniform1f(u.r,R);g.uniform2f(u.sq,1,1);g.uniform1f(u.ang,0);g.uniform1f(u.wob,this.wob);g.uniform1f(u.T,T);g.uniform1f(u.pr,this.pr);g.uniform1f(u.dk,isDark()?1:0);g.uniform1f(u.op,isClear()?.25:1.25);
+ const T=this.t,w=SWS[cfg.av?.ci??6]||SWS[6],a=rgb(w[2]),b=rgb(w[1]),R=this.r*(1-.06*this.pr+clamp(this.bump,-.12,.12));g.viewport(0,0,this.c.width,this.c.height);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,this.bg);
+ g.uniform2f(u.R,this.W,this.H);g.uniform1f(u.d,this.d);g.uniform2f(u.c,this.W/2,this.r+14);g.uniform1f(u.r,R);g.uniform2f(u.sq,1,1);g.uniform1f(u.ang,0);g.uniform1f(u.wob,this.wob);g.uniform1f(u.T,T);g.uniform1f(u.pr,this.pr);g.uniform1f(u.dk,isDark()?1:0);g.uniform1f(u.op,1.25);
  g.uniform2f(u.l,this.lx+Math.sin(T*.5)*.2,this.ly);g.uniform2f(u.tp,this.px,this.py);g.uniform3fv(u.h1,a);g.uniform3fv(u.h2,b);g.uniform3fv(u.h3,b.map(v=>v+(1-v)*.45));g.drawArrays(g.TRIANGLES,0,3);
  const f=$('#view .mo .face');if(f)f.style.scale=1-.06*this.pr+clamp(this.bump,-.12,.12)},
 /* a still copy for the page that slides away */
