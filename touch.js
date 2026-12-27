@@ -1,6 +1,6 @@
 /* one set of gestures for a finger and a mouse */
 const ctx=$('#ctx');let swiped=0,hand=null,openRow=null;
-const PRESS='.btn,.ty,.chip,.pin,.story,.kind,.x,.qa,.sw12,.look,.gly,.pf,.link,.item,button.row,a.row,.cd,.th,.mst button,.switch,.segc,.vid,#plus,#back';
+const PRESS='.btn,.ty,.bub,#nic,.chip,.pin,.story,.kind,.x,.qa,.sw12,.look,.gly,.pf,.link,.item,button.row,a.row,.cd,.th,.mst button,.switch,.segc,.vid,#plus,#back';
 /* pressed look: at once for buttons, a beat later for rows so a scroll does not flash them, and never too short to see */
 let pr=null;function letgo(now0){if(!pr)return;const p=pr;pr=null;clearTimeout(p.t);if(now0&&!p.on){p.el.classList.add('dn')}const w=now0?Math.max(0,110-(performance.now()-(p.on||performance.now()))):0;setTimeout(()=>p.el.classList.remove('dn'),w)}
 function pressOn(el,touch){letgo();const p=pr={el,on:0},f=()=>{p.on=performance.now();el.classList.add('dn')};if(touch&&el.matches('.item,.row,.pin,.story,.kind'))p.t=setTimeout(f,70);else f()}

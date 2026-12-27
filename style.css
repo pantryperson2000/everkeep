@@ -471,3 +471,11 @@ html:not([data-ai]) .ai-only,html:not([data-dl]) .dl-only,[data-dl] .no-dl{displ
 .form .row.stackd{grid-template-columns:minmax(0,1fr)}.segc.unset::before{opacity:0}#pre[hidden],#more[hidden],#side[hidden]{display:none}#more{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 .moreb .ic{transition:rotate .45s var(--spring)}.moreb[aria-expanded=true] .ic{rotate:90deg}
 #f-every:focus{outline:0}.sheet .segc button{padding:0 1px}
+
+/* the icon a subscription gets, inside the name box, and the picker for it */
+.nm{position:relative}#nic{position:absolute;left:10px;top:10px;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--t);background:linear-gradient(180deg,var(--c),var(--d));opacity:0;scale:.4;pointer-events:none;transition:scale .5s var(--spring),opacity .2s;z-index:1}
+#nic::after,.bub::after{content:'';position:absolute;inset:-6px}#nic .ic{width:22px;height:22px}.nm #raw{transition:padding-left .4s var(--spring)}.nm.on #raw{padding-left:58px}.nm.on #nic{opacity:1;scale:1;pointer-events:auto}.nm.on #nic.dn{scale:.88}
+button.bub{position:relative;transition:scale .45s var(--spring)}button.bub.dn{scale:.9}.h2c .bub i{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#fff;color:#1c1c1e;display:grid;place-items:center;box-shadow:0 1px 4px #0003}.h2c .bub i .ic{width:13px;height:13px;stroke-width:2.400}
+#icp[hidden]{display:none}#icp .link{min-height:44px;padding:0 4px}#icp .link[hidden]{display:none}
+.icg.chips{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,48px);grid-auto-columns:48px;gap:6px;overflow-x:auto;margin:0;padding:2px 16px 16px;scrollbar-width:none}.icg::-webkit-scrollbar{display:none}
+.icg .gly{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;transition:background .25s,color .2s,scale .4s var(--spring)}.icg .gly.dn{scale:.88}.icg .gly[aria-pressed=true]{background:linear-gradient(180deg,var(--c),var(--d));color:var(--t);box-shadow:none}

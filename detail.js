@@ -42,7 +42,7 @@ function can(i){const a=[],t=T(i),s=isSoon(i),nx=i.every&&i.date?day(next(i)):''
  if(!t){if(i.kind==='product')a.push(['bought','I Bought It',K.product.i,'Starts tracking its warranty.',GR]);a.push(['planit',GO[i.kind]?.[1]||'Make a Plan',IC.cal,'Shows up on Today when it\'s time.',OR])}
  return a}
 const lead=k=>{const v=getc('lead.'+k,7);return low(LEAD.find(l=>l[0]===v)?.[1]||'1 week before')};
-const hero2=i=>T(i)?`<div class="h2c" ${kc(i.kind)}>${ic(K[i.kind].i,'ic ghost')}<span class="bub">${ic(K[i.kind].i)}</span><div><h2>${esc(i.title||'Name')}</h2><p>${i.amt?`${money(i.amt)}${i.every?' '+EV[i.every].toLowerCase():''}`:i.every?EV[i.every]:esc(K[i.kind].n)}</p></div></div>`
+const hero2=i=>T(i)?`<div class="h2c" ${kc(i.kind)}>${ic(icoOf(i),'ic ghost')}${i.kind==='sub'?`<button class="bub" ${dr?.mode==='view'?'data-a="edit" data-f="icon"':'data-a="icq"'} aria-label="Change icon">${ic(icoOf(i))}<i>${ic(IC.edit)}</i></button>`:`<span class="bub">${ic(icoOf(i))}</span>`}<div><h2>${esc(i.title||'Name')}</h2><p>${i.amt?`${money(i.amt)}${i.every?' '+EV[i.every].toLowerCase():''}`:i.every?EV[i.every]:esc(K[i.kind].n)}</p></div></div>`
  :`<div class="h2s"><div class="pic">${cover(i)}</div><h2>${esc(i.title||'Name')}</h2><p class="sub">${esc(K[i.kind].n)}${i.amt?', '+money(i.amt):''}${i.created?', saved '+ago(i.created):''}</p></div>`;
 /* a ring that empties as the date gets closer */
 function ring(i){const n=left(i),per=i.every?MO[i.every]*30.44:i.kind==='war'&&i.created?Math.max(n,(D(i.date)-i.created)/864e5):i.kind==='doc'?365:30,f=i.done?1:n==null?0:clamp(n/per,.03,1),[a,b]=i.done||n==null?['','']:n<0?[-n,-n===1?'day late':'days late']:n<100?[n,n===1?'day':'days']:n<730?[Math.round(n/30.44),'months']:[+(n/365).toFixed(1),'years'];
