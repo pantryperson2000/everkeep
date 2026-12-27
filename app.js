@@ -211,8 +211,8 @@ browse(e){const k=e.dataset.k,g=K[k].g;if((g==='track'?live():sv()).some(i=>i.ki
 /* settings */
 sw(e){const on=e.getAttribute('aria-checked')!=='true',p=e.dataset.p;e.setAttribute('aria-checked',on);SWG.to(e,on);buzz(9);setc(p,p==='mot'?(on?'off':'on'):on);applyCfg()},
 seg(e){const s=e.parentElement,p=s.dataset.p,n=[...s.children].indexOf(e);s.style.setProperty('--at',n);press1(e);buzz(7);if(!p)return;if(p==='tv'){setTimeout(()=>{setc('tv',e.dataset.v);redraw()},calm()?0:170);return}setc(p,e.dataset.v);applyCfg()},
-look(e){buzz(9);press1(e);const v=e.dataset.v,was=isDark(),will=v==='auto'?(document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':DM.matches):v==='dark',go=was!==will;setc('look',v);go?wipe(e,will?'#000':'#f2f2f7',applyCfg):applyCfg()},
-relook(){const was=cfg,o={...cfg};for(const k of['look','sky','font','ts','bold'])delete o[k];swap(o);toast('Appearance reset',()=>{conf(was);applyCfg();redraw()})},
+look(e){buzz(9);press1(e);const v=e.dataset.v,was=isDark(),will=v==='auto'?(document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':DM.matches):v==='dark',go=was!==will;setc('look',v);e.parentElement.style.setProperty('--at',[...e.parentElement.children].indexOf(e));go?wipe(e,will?'#000':'#f2f2f7',applyCfg):applyCfg()},
+relook(){const was=cfg,o={...cfg};for(const k of['look','accent','orb_track','orb_save','sky','font','ts','bold','spring','orbV','mot','hap','secs','greet','start'])delete o[k];if(o.av){o.av={...o.av};delete o.av.ci}swap(o);toast('Personalization reset',()=>{conf(was);applyCfg();redraw()})},
 theme(e){const[n,t]=TH[+e.dataset.v],was=cfg,{ci,...o}=t;buzz([9,30,12]);store({...cfg,...o,av:{...cfg.av,ci}});wipe(e,`linear-gradient(200deg,${HUES[t.orb_track][2]},${HUES[t.orb_track][1]})`,()=>{applyCfg();redraw();toast(n+' theme on',()=>swap(was),1)})},
 tap(){MEO.pop();buzz([8,40,8])},
 reset(){const was=cfg,o={};for(const k of['name','av','card','kinds','hide'])if(cfg[k]!=null)o[k]=cfg[k];swap(o);toast('Settings reset',()=>swap(was))},

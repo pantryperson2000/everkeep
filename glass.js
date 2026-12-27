@@ -85,7 +85,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,R.y*d-gl_FragCoord.y)/d,v=p-c;float cs=co
  gl_FragColor=o;}`;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const HUES={ocean:['Ocean','#1f5bff','#2fd9e6','#5a8bff'],sunset:['Sunset','#ff2f6b','#ffa345','#ff6aa8'],mint:['Mint','#00a88a','#8df0b8','#19c9d9'],grape:['Grape','#6a35ff','#ff6ad5','#9b7bff'],lava:['Lava','#e8230c','#ffb01f','#ff5a3c'],gold:['Gold','#e58a00','#ffe07a','#ffb52e'],candy:['Candy','#ff4fa0','#8fd3ff','#ffb3e0'],night:['Night','#1b2150','#6f7dff','#2c3a8c'],clear:['Clear','#b9c6d6','#f3f7fb','#d8e2ee']};
-const hue=m=>HUES[cfg['orb_'+m]]||HUES[m==='save'?'sunset':'ocean'], isClear=m=>cfg['orb_'+m]==='clear';
+const hue=m=>HUES[lkOf(m==='save'?'orb_save':'orb_track')]||HUES.clear, isClear=m=>hue(m)===HUES.clear, meClear=()=>isClear('track')&&myC()===11;
 const HOV=matchMedia('(hover:hover)').matches;
 const HERO={el:document.createElement('div'),sats:new Map,mode:'track',x:0,y:0,vx:0,vy:0,tx:0,ty:0,pr:0,prt:0,wob:.5,bump:0,bv:0,lx:-.7,ly:-.8,px:0,py:0,raf:0,see:false,t:0,last:0,
 init(){const e=this.el;e.className='hero';e.innerHTML=`<canvas></canvas><canvas></canvas><button class="orb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.500v15M4.500 12h15"/></svg></button><p class="cap"></p>`;

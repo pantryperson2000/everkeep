@@ -22,6 +22,8 @@ const BASE=structuredClone(K);
 function applyKinds(){for(const k in K)if(!BASE[k])delete K[k];for(const k in BASE)K[k]={...BASE[k]};
  for(const[k,o]of Object.entries(cfg.kinds||{})){if(!K[k]&&!(o.x&&/^x[a-z0-9]+$/.test(k)))continue;const b=K[k]||{g:o.g==='save'?'save':'track',x:1,i:GLY.star,c:SWS[0][1],d:SWS[0][2],t:SWS[0][3]};
   if(o.n){b.n=o.n;b.p=o.n}if(GLY[o.ic]){b.i=GLY[o.ic];b.own=1}const w=SWS[o.ci];if(w)[,b.c,b.d,b.t]=w;b.hid=!!o.hid;K[k]=b}}
+/* how the app looks before anyone picks a theme: clear glass on a plain background */
+const LOOK={accent:'graphite',orb_track:'clear',orb_save:'clear',sky:'none'}, lkOf=k=>cfg[k]??LOOK[k], myC=()=>cfg.av?.ci??11;
 const getc=(p,d)=>p.split('.').reduce((o,k)=>o?.[k],cfg)??d;
 function setc(p,v,later){const c=structuredClone(cfg),ks=p.split('.');let o=c;ks.slice(0,-1).forEach(k=>o=o[k]??={});if(v===undefined)delete o[ks.at(-1)];else o[ks.at(-1)]=v;c.at=Date.now();cfg=c;if(!later){out.settings=cfg;keep();flush()}}
 const kc=k=>`style="--c:${K[k].c};--d:${K[k].d};--t:${K[k].t}"`;
