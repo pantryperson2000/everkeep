@@ -2,7 +2,7 @@
 let calM='',calD='';
 const m1=d=>new Date(d.getFullYear(),d.getMonth(),1), calItems=()=>live().filter(i=>i.date&&(!fT||i.kind===fT));
 /* every day a thing falls on between two dates */
-function occ(i,a,b){const o=[];if(!i.every){const d=D(i.date);return d>=a&&d<=b?[i.date]:o}for(let k=0;k<700;k++){const d=step(i,k);if(d>b)break;if(d>=a)o.push(iso(d))}return o}
+function occ(i,a,b){const o=[];if(!i.every){const d=D(i.date);return d>=a&&d<=b?[i.date]:o}for(let k=0;k<6000;k++){const d=step(i,k);if(d>b)break;if(d>=a)o.push(iso(d))}return o}
 const byDay=(a,b)=>{const m={};for(const i of calItems())for(const d of occ(i,a,b))(m[d]??=[]).push(i);return m};
 const pays=i=>i.amt&&(i.kind==='sub'||i.kind==='bill'||(i.kind!=='war'&&i.kind!=='doc'));
 function calGrid(){const f=D(calM),s=(f.getDay()-(cfg.wk==='mon'?1:0)+7)%7,a=plus(-s,f),n=Math.ceil((s+new Date(f.getFullYear(),f.getMonth()+1,0).getDate())/7)*7,by=byDay(a,plus(n-1,a)),td=iso(now()),at=Math.round((D(calD)-a)/864e5);

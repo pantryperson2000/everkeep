@@ -69,7 +69,7 @@ function bring(root){if(calm()||!root)return;root.querySelectorAll('.arc').forEa
 /* calendar files, with an alert at the time chosen in Reminders */
 const ICT=s=>String(s).replace(/[\\;,]/g,c=>'\\'+c).replace(/\r?\n/g,'\\n'), fold=l=>l.match(/[\s\S]{1,60}/gu).join('\r\n ');
 function icsOf(list){const z=n=>String(n).padStart(2,'0'),u=new Date,st=`${u.getUTCFullYear()}${z(u.getUTCMonth()+1)}${z(u.getUTCDate())}T${z(u.getUTCHours())}${z(u.getUTCMinutes())}00Z`,L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Everkeep//EN','CALSCALE:GREGORIAN'];
- for(const i of list){const d=i.date.replace(/-/g,''),l=getc('lead.'+i.kind,7),r={week:'WEEKLY',month:'MONTHLY',quarter:'MONTHLY;INTERVAL=3',half:'MONTHLY;INTERVAL=6',year:'YEARLY'}[i.every],[h,p]=say(i);
+ for(const i of list){const d=i.date.replace(/-/g,''),l=getc('lead.'+i.kind,7),r=RR[i.every],[h,p]=say(i);
   L.push('BEGIN:VEVENT','UID:'+i.id+'@everkeep','DTSTAMP:'+st,i.time?`DTSTART:${d}T${i.time.replace(':','')}00`:'DTSTART;VALUE=DATE:'+d,i.time?'DURATION:PT1H':'DTEND;VALUE=DATE:'+iso(plus(1,D(i.date))).replace(/-/g,''));
   if(r)L.push('RRULE:FREQ='+r);const v=trial(i)?'Ends':VB[i.kind]?.[0];L.push('SUMMARY:'+ICT(i.title+(v?' '+low(v):'')+(i.amt&&i.kind!=='war'?` (${money(i.amt)})`:'')));if(i.note||i.url)L.push('DESCRIPTION:'+ICT([i.note,i.url].filter(Boolean).join('\n')));if(i.place)L.push('LOCATION:'+ICT(i.place));
   L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ICT(i.title),'TRIGGER:'+(i.time?(l?`-P${l}D`:'-PT1H'):l?`-PT${l*24-9}H`:'PT9H'),'END:VALARM','END:VEVENT')}

@@ -25,7 +25,12 @@ function applyKinds(){for(const k in K)if(!BASE[k])delete K[k];for(const k in BA
 const getc=(p,d)=>p.split('.').reduce((o,k)=>o?.[k],cfg)??d;
 function setc(p,v,later){const c=structuredClone(cfg),ks=p.split('.');let o=c;ks.slice(0,-1).forEach(k=>o=o[k]??={});if(v===undefined)delete o[ks.at(-1)];else o[ks.at(-1)]=v;c.at=Date.now();cfg=c;if(!later){out.settings=cfg;keep();flush()}}
 const kc=k=>`style="--c:${K[k].c};--d:${K[k].d};--t:${K[k].t}"`;
-const EV={'':'Never',week:'Every week',month:'Every month',quarter:'Every 3 months',half:'Every 6 months',year:'Every year'}, MO={week:12/52,month:1,quarter:3,half:6,year:12};
+/* how often: five common words, or any number of days, weeks, months or years written like d90, w2, m4, y2 */
+const UN={d:'day',w:'week',m:'month',y:'year'}, evN=e=>{const m=/^([dwmy])([1-9]\d{0,2})$/.exec(e||'');return m&&[m[1],+m[2]]}, evS=e=>{const[u,n]=evN(e);return n===1?UN[u]:n+' '+UN[u]+'s'};
+const evC=(u,n)=>({w1:'week',m1:'month',m3:'quarter',m6:'half',m12:'year',y1:'year',d7:'week'})[u+n]||(n>0&&n<1000?u+n:'');
+const more=(o,f)=>new Proxy(o,{get:(t,k)=>k in t?t[k]:typeof k==='string'&&evN(k)?f(k):undefined});
+const EV=more({'':'Never',week:'Every week',month:'Every month',quarter:'Every 3 months',half:'Every 6 months',year:'Every year'},e=>'Every '+evS(e)), MO=more({week:12/52,month:1,quarter:3,half:6,year:12},e=>{const[u,n]=evN(e);return n*{d:12/365.25,w:12/52,m:1,y:12}[u]});
+const RR=more({week:'WEEKLY',month:'MONTHLY',quarter:'MONTHLY;INTERVAL=3',half:'MONTHLY;INTERVAL=6',year:'YEARLY'},e=>{const[u,n]=evN(e);return{d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[u]+(n>1?';INTERVAL='+n:'')});
 
 /* dates, always local */
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -33,7 +38,7 @@ const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const now=()=>D(iso(new Date())), plus=(n,d=now())=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const addM=(d,m,dom=d.getDate())=>{const r=new Date(d.getFullYear(),d.getMonth()+m,1);r.setDate(Math.min(dom,new Date(r.getFullYear(),r.getMonth()+1,0).getDate()));return r};
 const left=i=>i.date?Math.round((D(i.date)-now())/864e5):null;
-const step=(i,k,s=D(i.date))=>i.every==='week'?plus(7*k,s):addM(s,MO[i.every]*k,+i.dom||s.getDate());
+const step=(i,k,s=D(i.date))=>{const c=evN(i.every);return i.every==='week'?plus(7*k,s):c&&/[dw]/.test(c[0])?plus((c[0]==='w'?7:1)*c[1]*k,s):addM(s,Math.round(MO[i.every])*k,+i.dom||s.getDate())};
 const next=(i,from=plus(1))=>{let k=0,d;do d=step(i,++k);while(d<from);return iso(d)};
 const fmt=(s,o={month:'short',day:'numeric'})=>{const d=D(s);if(Math.abs(d-now())>300*864e5)o={...o,year:'numeric'};return d.toLocaleDateString(cfg.df==='dmy'?'en-GB':'en-US',o)};
 const when=i=>{const n=left(i);return n==null?'No date':n<-1?`${-n} days late`:n===-1?'1 day late':n===0?'Today':n===1?'Tomorrow':n<7?D(i.date).toLocaleDateString('en-US',{weekday:'long'}):fmt(i.date)};
@@ -114,19 +119,41 @@ function art(i){const h=hash(i.title||i.kind),w=(i.title||'').toLowerCase();let[
  if(i.kind==='video')g+=`<circle cx="100" cy="75" r="25" fill="#fff"/><path d="M93 62.500v25a1.500 1.500 0 0 0 2.300 1.200l19-12.500a1.500 1.500 0 0 0 0-2.400l-19-12.500a1.500 1.500 0 0 0-2.300 1.200z" fill="#2a0a14"/>`;
  return`<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h200v150H0z" fill="${a}"/>${g}</svg>`}
 
+/* a good short name: leave out the words that only say what to do, how often or how much.
+   \u0001 marks a place where a date, price or repeat was taken out, so the little words that led up to it go too */
+const BR=[['disney ?(?:plus|\\+)','Disney+'],['hbo ?max','HBO Max'],['youtube premium','YouTube Premium'],['youtube music','YouTube Music'],['youtube tv','YouTube TV'],['youtube','YouTube'],['apple music','Apple Music'],['apple tv','Apple TV'],['apple one','Apple One'],['icloud','iCloud'],['amazon prime','Amazon Prime'],['prime video','Prime Video'],['chat ?gpt','ChatGPT'],['netflix','Netflix'],['spotify','Spotify'],['hulu','Hulu'],['paramount ?(?:plus|\\+)','Paramount+'],['peacock','Peacock'],['audible','Audible'],['linkedin','LinkedIn'],['playstation plus|ps ?plus','PlayStation Plus'],['xbox game ?pass','Xbox Game Pass'],['tiktok','TikTok'],['iphone','iPhone'],['ipad','iPad'],['macbook pro','MacBook Pro'],['macbook air','MacBook Air'],['macbook','MacBook'],['canva','Canva'],['adobe','Adobe'],['dropbox','Dropbox'],['duolingo','Duolingo'],['claude','Claude'],['costco','Costco'],['google one','Google One']].map(([a,b])=>[RegExp('(?<![\\w])(?:'+a+')(?![\\w])','gi'),b]);
+const brand=s=>BR.some(([r])=>{r.lastIndex=0;return r.test(s)});
+const SV="and it|that it|that|which|and|then|but|so|it's|its|is|are|was|will|be|costs? me|costs?|costing|repeats?|repeating|repeated|renews?|renewing|recurs?|recurring|charges? me|charge[sd]?|charging|bills me|billed|billing|paid|pays?|paying|due|expires?|expiring|ends?|ending|starts?|starting|beginning|happens?|happening|comes out|goes out|coming up|every|automatically|again|please", SP1="for|on|by|at|from|to|with|about|around|only|just|of|the|a|an|i|i'm|my|or|in|until";
+const LEAD1=/^(?:(?:hey|hi|ok|okay|so|um|please|can you|could you|we|also|and)\s+|i(?:'m| am|'d)?\s+(?=(?:want|need|have|got|gotta|would|like|pay|paid|paying|was|should|must|bought|signed)\b)|(?:want|need|have|got|would like|gotta|should|must)(?:\s+to)?\s+|was thinking(?:\s+(?:that|about|of))?\s+|(?:remember|remind me|don't forget|dont forget|don't let me forget)(?:\s+(?:to|about|that|of))?\s+|(?:add|track|save|keep track of|note down|write down)\s+(?!the date)(?=(?:a|an|my|the|this|new|our)\s|\S+ (?:subscription|bill|membership))|(?:pay(?:ing)?|paid)\s+for\s+|(?:my|our)\s+)/i, ART=/^(?:[Aa]n?|[Tt]he|[Tt]his)\s+(?=[a-z0-9])/;
+function nameOf(t){const E=RegExp("(?:^|[\\s,])(?:"+SV+"|"+SP1+")$",'i'),B=RegExp("^(?:"+SV+"|it)(?=[\\s,]|$)",'i'),P=RegExp("^(?:"+SP1+")(?=[\\s,]|$)",'i'),only=RegExp("^(?:(?:"+SV+"|"+SP1+"|it)(?:[\\s,]+|$))+$",'i');
+ const g=t.trim().split('\u0001'),n=g.length,out=[];g.forEach((s,k)=>{for(let p='';p!==s;){p=s;s=s.replace(/^[\s,:;.–-]+|[\s,:;–-]+$/g,'');if(n>1&&only.test(s)){s='';break}if(k<n-1||/\b(?:on|for|by|at|due|every|with)$/i.test(s))s=s.replace(E,'');if(k){s=s.replace(B,'').trim();if(!out.length)s=s.replace(P,'')}}if(s)out.push(s)});
+ return out.join(' ').replace(/\s+/g,' ').trim()||t.replace(/[\u0001\s]+/g,' ').trim()}
+function tidy(s,k){const was=s;for(let p='';p!==s;){p=s;const n=s.replace(LEAD1,'').replace(ART,'');if(n.trim())s=n}
+ const drop=r=>{const n=s.replace(r,' ').replace(/\s+/g,' ').trim();if(n.length>1)s=n};
+ if(k==='sub'){drop(/\b(?:monthly |yearly |annual )?subscriptions?\b(?: (?:to|for|with|of)\b)?/i);drop(/^(?:to|for|with|of)\s+/i);drop(/^(?:pay(?:ing)?(?: for)?|renew|start|the|my|a|an)\s+/i)}
+ if(k==='bill'){drop(/^pay(?:ing)?(?: for)?\s+(?:the |my |our )?/i)}if(k==='product')drop(/^(?:buy|get|order)\s+(?:a |an |some |the |new )*/i);if(k==='place')drop(/^(?:visit|go to|check out|try)\s+(?:the |a |an )?/i);
+ if(k==='war')drop(/\s(?:i )?(?:bought|got|purchased)$/i);if(/^(?:war|doc)$/.test(k))drop(/^(?:bought|got|purchased)\s+(?:a |an |the |my |new )*/i);
+ for(const[r,b]of BR)s=s.replace(r,b);s=s.replace(/^[\s,:;.–-]+|[\s,:;–-]+$/g,'')||was;return/^[a-z][A-Z]/.test(s)?s:s.charAt(0).toUpperCase()+s.slice(1)}
+/* a long thought becomes a short name, and every word of it stays in the note */
+function brief(s){let a=s.split(/[.!?\n]\s|[,;]\s| (?:because|so that|which|and then|since|but) /i)[0].trim();if(a.length<6)a=s;if(a.length>60)a=a.slice(0,60).replace(/\s+\S*$/,'').replace(/\s+(?:the|a|an|to|of|for|and|in|on|with|my|at|near|we|could)$/i,'');return a}
+
 /* understand one typed line */
 const MN='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '), DN='sun mon tue wed thu fri sat'.split(' ');
 function parse(raw){let t=' '+raw.trim()+' ',o={title:'',kind:'',date:'',amt:'',every:'',time:'',url:'',place:'',note:''},m;
- const eat=re=>{m=t.match(re);if(m)t=t.replace(m[0],' ');return m};
+ const eat=re=>{m=t.match(re);if(m)t=t.replace(m[0],' \u0001 ');return m};
  if(eat(/\bhttps?:\/\/\S+|\bwww\.\S+|\b(?:m\.)?(?:youtube\.com|youtu\.be|(?:vm\.|vt\.)?tiktok\.com|instagram\.com|vimeo\.com|fb\.watch)\/\S+/i))o.url=m[0].replace(/^http:/i,'https:').replace(/^(?!https:)/i,'https://').replace(/[.,;:!)\]>]+$/,'');
  let host='',path='';try{const u=new URL(o.url);host=u.hostname.replace(/^www\./,'');path=decodeURIComponent(u.pathname)}catch{if(o.url)o.url=''}
  const low=t.toLowerCase();let warr=null;
  if(eat(/\b(?:with (?:an? )?)?(\d+|one|two|three|five|ten)[ -]?(year|yr|month)s?[ -]?(?:long )?(?:warranty|guarantee)\b/i)){const n={one:1,two:2,three:3,five:5,ten:10}[m[1].toLowerCase()]||+m[1];warr=n*(/^m/i.test(m[2])?1:12)}
  if(eat(/\b(?:at )?(\d{1,2})(?::(\d\d))?\s?(am|pm)\b/i))o.time=String(m[1]%12+(/p/i.test(m[3])?12:0)).padStart(2,'0')+':'+(m[2]||'00');
  else if(eat(/\bat (\d{1,2}):(\d\d)\b/i)&&+m[1]<24)o.time=m[1].padStart(2,'0')+':'+m[2];
- for(const[k,re]of[['quarter',/\b(?:every (?:3|three) months|quarterly)\b/i],['half',/\bevery (?:6|six) months\b/i],['week',/\b(?:every week|weekly|(?:a|per) week)\b|\/w(?:ee)?k\b/i],['month',/\b(?:every month|monthly|(?:a|per) month)\b|\/mo(?:nth)?\b/i],['year',/\b(?:every year|yearly|annual(?:ly)?|(?:a|per) year)\b|\/y(?:ea)?r\b/i]])if(eat(re)){o.every=k;break}
+ const NW={a:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,other:2,second:2,third:3,fourth:4,sixth:6,'couple of':2,'couple':2,'few':3},UW={day:'d',night:'d',morning:'d',evening:'d',week:'w',month:'m',year:'y'};
+ if(eat(/\b(?:every|each|once every)\s+(?:(?:a\s+)?(couple(?: of)?|few)\s+|(\d{1,3})(?:st|nd|rd|th)?[\s-]+|(one|two|three|four|five|six|seven|eight|nine|ten|twelve|other|second|third|fourth|sixth)\s+)?(?:single\s+)?(day|night|morning|evening|week|month|year)s?\b/i)||eat(/\bevery()()() (?:blank|x|_+|\.{2,}) (day|week|month|year)s?\b/i))o.every=evC(UW[m[4].toLowerCase()],m[2]?+m[2]:NW[(m[1]||m[3]||'a').toLowerCase()]);
+ else if(eat(/\b(once|twice|(?:two|three|four|six|\d{1,2})(?: times|x)) (?:a|per|each|every) (week|month|year)\b/i)){const w=m[1].toLowerCase().replace(/ times|x$/,''),n=({once:1,twice:2})[w]||NW[w]||+w,u=m[2].toLowerCase();o.every=n===1?evC(UW[u],1):u==='year'&&12%n===0?evC('m',12/n):u==='year'&&n===12?'month':u==='month'&&n===2?'w2':''}
+ else for(const[k,re]of[['w2',/\b(?:bi-?weekly|fortnightly|every fortnight)\b/i],['m2',/\bbi-?monthly\b/i],['half',/\b(?:semi-?annual(?:ly)?|bi-?annual(?:ly)?|half-?yearly)\b/i],['quarter',/\bquarterly\b/i],['d1',/\bdaily\b/i],['week',/\bweekly\b|\b(?:a|per) week\b|\/w(?:ee)?k\b/i],['month',/\bmonthly\b|\b(?:a|per) month\b|\/mo(?:nth)?\b/i],['year',/\b(?:yearly|annual(?:ly)?)\b|\b(?:a|per) year\b|\/y(?:ea)?r\b/i]])if(eat(re)){o.every=k;break}
+ if(!o.every&&eat(/\bevery (?=(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)day)/i))o.every='week';
  const mk=(y,a,b)=>{const d=new Date(y,a,b);return d.getMonth()===a?d:null},fut=(a,b)=>{let d=mk(now().getFullYear(),a,b);if(d&&d<now())d=mk(now().getFullYear()+1,a,b);return d};let d=null;
- const M='(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?',L='(?:(?:on|by|until|expires?|due|ends?|renews?)\\s+)*(?:the\\s+)?';
+ const M='(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?',L='(?:(?:on|by|until|expires?|due|ends?|renews?|starting|starts?|beginning|from)\\s+)*(?:the\\s+)?';
  if(eat(/\b(\d{4})-(\d\d)-(\d\d)\b/))d=mk(+m[1],m[2]-1,+m[3]);
  else if(eat(new RegExp('\\b'+L+M+'\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b','i')))d=m[3]?mk(+m[3],MN.indexOf(m[1].toLowerCase()),+m[2]):fut(MN.indexOf(m[1].toLowerCase()),+m[2]);
  else if(eat(new RegExp('\\b'+L+'(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?'+M+'(?:,?\\s+(\\d{4}))?\\b','i')))d=m[3]?mk(+m[3],MN.indexOf(m[2].toLowerCase()),+m[1]):fut(MN.indexOf(m[2].toLowerCase()),+m[1]);
@@ -136,18 +163,21 @@ function parse(raw){let t=' '+raw.trim()+' ',o={title:'',kind:'',date:'',amt:'',
  else if(eat(/\b(?:due |ends? |by |on )*(today|tonight|tomorrow)\b/i))d=plus(/tomorrow/i.test(m[1])?1:0);
  else if(eat(/\b(?:ends? |due )*in (\d+|a|an|one|two|three|four|five|six) (day|week|month|year)s?\b/i)){const n={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6}[m[1].toLowerCase()]||+m[1],u=m[2].toLowerCase();d=u==='day'?plus(n):u==='week'?plus(7*n):addM(now(),n*(u==='year'?12:1))}
  else if(eat(/\b(?:on |by |this |next )?(sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)day\b/i)){const n=(DN.indexOf(m[1].toLowerCase().slice(0,3))-now().getDay()+7)%7||7;d=plus(n)}
- if(eat(/(?:\bfor )?[$€£₪]\s?(\d[\d,]*(?:\.\d{1,2})?)/i)||eat(/(\d[\d,]*(?:\.\d{1,2})?)\s?(?:[$€£₪]|dollars|euros|bucks)/i)||eat(/\b(\d+\.\d\d)\b/)||(o.every&&eat(/\b(\d+)\b/)))o.amt=+m[1].replace(/,/g,'');
+ if(eat(/(?:\bfor )?[$€£₪]\s?(\d[\d,]*(?:\.\d{1,2})?)/i)||eat(/(\d[\d,]*(?:\.\d{1,2})?)\s?(?:[$€£₪]|dollars|euros|bucks)/i)||eat(/\b(\d+\.\d\d)\b/)||eat(/\b(?:costs?|costing|pay(?:ing)?|paid|price(?:d at)?)\s+(?:me\s+)?(?:about\s+)?(\d+)\b/i)||(/\b(?:bill|rent|insurance|mortgage)\b/i.test(t)&&eat(/\b((?!(?:19|20)\d\d\b)\d+)\b(?!\s*(?:st|nd|rd|th|years?|months?|days?|weeks?))/i))||(o.every&&eat(/\b(\d+)\b/)))o.amt=+m[1].replace(/,/g,'');
  if(warr)d=addM(d||now(),warr);
  if(d)o.date=iso(d);if(o.time&&!o.date)o.date=iso(now());
- o.title=t.replace(/\s+/g,' ').replace(/^[\s,:-]+|(?:\s|\b(?:on|for|by|at|due|expires?|renews?|ends?|every|with)\b|[,:-])+$/gi,'').trim();
+ const named=t.match(/\b(?:called|named|titled)\s+["“']?([^"”,.;\n\u0001]{2,60})/i);o.title=named?nameOf(named[1]+' \u0001'):nameOf(t);
  if(!o.title&&host){const p=/youtu|tiktok|instagram/.test(host)?'':path.split('/').filter(x=>/[a-z]{3,}[-_ +][a-z]/i.test(x)).pop();o.title=p?p.replace(/\.\w+$/,'').replace(/[-_+]+/g,' '):/youtu/.test(host)?'YouTube video':/tiktok/.test(host)?'TikTok video':/instagram/.test(host)?'Instagram post':host}
  if(!/^[a-z][A-Z]/.test(o.title))o.title=o.title.charAt(0).toUpperCase()+o.title.slice(1);
  const H=re=>re.test(host+path),W=re=>re.test(low);
  o.kind=warr||W(/\b(warranty|guarantee)\b/)?'war':W(/\b(passport|licen[sc]e|visa|certificate|id card|registration)\b/)?'doc':
  host?(/youtu|tiktok|vimeo|instagram|twitch/.test(host)?'video':H(/maps\.|\/maps|goo\.gl|tripadvisor|airbnb|booking\.com/)?'place':H(/recipe|cook|food/)?'recipe':H(/amazon|etsy|ebay|ikea|shop|store|product/)?'product':'article'):
- (o.every||o.amt||o.date)&&W(/\b(rent|electric\w*|water bill|gas bill|internet|phone bill|insurance|mortgage|bills?|tax)\b/)?'bill':W(/\b(subscription|trial|membership|renews?)\b/)||(o.every&&o.amt)?'sub':
+ (o.every||o.amt||o.date)&&W(/\b(rent|electric\w*|water bill|gas bill|internet|phone bill|insurance|mortgage|bills?|tax)\b/)?'bill':W(/\b(subscription|trial|membership|renews?)\b/)||(o.every&&o.amt&&!W(/\b(hair ?cut|barber|nails|massage|vet|dentist|doctor|filter|medicine|vitamins|lessons?|groceries|oil change|clean\w*|tires?)\b/))?'sub':
  o.every?'oth':o.date?(W(/\b(return|change|replace|renew|service|call|clean|check|lent|borrowed|pick up)\b/)?'oth':'plan'):
- W(/\brecipe\b/)?'recipe':W(/\bvideo\b/)?'video':W(/\b(restaurant|caf[eé]|museum|visit|hotel|beach|bar in|park|trail|island)\b/)?'place':o.amt||W(/\b(buy|want)\b/)?'product':'note';
+ W(/\brecipe\b/)?'recipe':W(/\bvideo\b/)?'video':W(/\b(restaurant|caf[eé]|museum|visit|hotel|beach|bar in|park|trail|island)\b/)?'place':o.amt||W(/\bbuy\b|\bwant (?!to\b)/)?'product':'note';
+ if(o.kind==='note'&&/\bremind me\b/.test(low))o.kind='oth';if(o.kind==='note'&&brand(o.title)&&o.every)o.kind='sub';
+ if(o.title&&!host)o.title=tidy(o.title,o.kind);
+ if(o.kind==='note'&&o.title.length>60){o.note=raw.trim();o.title=brief(o.title)}
  if(o.kind==='war'&&!/warranty|guarantee/i.test(o.title))o.title=(o.title+' warranty').trim();
  if(o.kind==='war'&&/^warranty/i.test(o.title)===false)o.title=o.title.replace(/\s+/g,' ');
  return o}
