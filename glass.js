@@ -89,7 +89,7 @@ const HUES={ocean:['Ocean','#1f5bff','#2fd9e6','#5a8bff'],sunset:['Sunset','#ff2
 const THM={clear:['Clear','clear','#1c1c1e','#ffffff','#000'],ocean:['Ocean','ocean','#0071e3','#409cff','#fff'],grape:['Grape','grape','#8a35dd','#cf8bff','#000'],candy:['Candy','candy','#d81b67','#ff6ba8','#000'],sunset:['Sunset','sunset','#d4342a','#ff8a5c','#000'],gold:['Gold','gold','#946200','#ffcf40','#000'],mint:['Mint','mint','#007a62','#63e6c4','#000'],lava:['Lava','lava','#c4240f','#ff6f52','#000'],night:['Night','night','#3d48b8','#929cff','#000']};
 /* looks chosen before there was one theme still carry over */
 const OLDT={blue:'ocean',indigo:'night',purple:'grape',pink:'candy',red:'lava',orange:'sunset',yellow:'gold',brown:'gold',green:'mint',mint:'mint',teal:'mint',graphite:'clear'};
-const themeId=()=>Object.hasOwn(THM,cfg.theme||'')?cfg.theme:cfg.orb_track==='clear'||cfg.accent==='graphite'?'clear':Object.hasOwn(THM,cfg.orb_track||'')?cfg.orb_track:Object.hasOwn(OLDT,cfg.accent||'')?OLDT[cfg.accent]:'ocean';
+const themeId=()=>Object.hasOwn(THM,cfg.theme||'')?cfg.theme:cfg.orb_track==='clear'||cfg.orb_save==='clear'||cfg.accent==='graphite'?'clear':Object.hasOwn(THM,cfg.orb_track||'')?cfg.orb_track:Object.hasOwn(OLDT,cfg.accent||'')?OLDT[cfg.accent]:'clear';
 const hue=()=>HUES[THM[themeId()][1]], isClear=()=>themeId()==='clear';
 const HOV=matchMedia('(hover:hover)').matches;
 const HERO={el:document.createElement('div'),sats:new Map,mode:'track',x:0,y:0,vx:0,vy:0,tx:0,ty:0,pr:0,prt:0,wob:.5,bump:0,bv:0,lx:-.7,ly:-.8,px:0,py:0,raf:0,see:false,t:0,last:0,
