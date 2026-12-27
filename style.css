@@ -479,3 +479,5 @@ button.bub{position:relative;transition:scale .45s var(--spring)}button.bub.dn{s
 #icp[hidden]{display:none}#icp .link{min-height:44px;padding:0 4px}#icp .link[hidden]{display:none}
 .icg.chips{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,48px);grid-auto-columns:48px;gap:6px;overflow-x:auto;margin:0;padding:2px 16px 16px;scrollbar-width:none}.icg::-webkit-scrollbar{display:none}
 .icg .gly{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;transition:background .25s,color .2s,scale .4s var(--spring)}.icg .gly.dn{scale:.88}.icg .gly[aria-pressed=true]{background:linear-gradient(180deg,var(--c),var(--d));color:var(--t);box-shadow:none}
+
+.cred{font-size:max(12px,.765rem);color:var(--soft)}.cred:empty{display:none}.cred a{color:inherit;display:inline-block;padding:6px 0}

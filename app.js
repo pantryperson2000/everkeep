@@ -11,7 +11,7 @@ const row=(i,on)=>{const t=T(i),n=left(i),id=esc(i.id),pay=i.amt&&!/^(war|doc)$/
  const end=!t?'':pay?`<span>${money(i.amt)}${i.every?`<small>${EVA[i.every]}</small>`:''}</span>`:on||i.done||n==null||n<2||n>=60?'':n+' days';
  const a=t?(i.done?['reopen','Bring It Back',IC.undo,'#0071e3']:/^(sub|war|doc)$/.test(i.kind)?['edit','Edit',IC.edit,'#0071e3']:['ok',pri(i.kind),IC.check,'#248a3d']):['planit','Make a Plan',IC.cal,'#0071e3'];
  return`<div class="swrow${i.done?' done':''}" data-f="r${id}" data-id="${id}"><div class="sa"><button data-a="${a[0]}" data-id="${id}" style="--b:${a[3]}" aria-label="${a[1]}">${ic(a[2])}</button><button data-a="del" data-id="${id}" style="--b:#d70015" aria-label="Delete">${ic(IC.trash)}</button></div><button class="item" data-a="open" data-id="${id}"><span class="tile" ${kc(i.kind)}>${t?(mine(i)?IMG(i.img):ic(icoOf(i))):cover(i)}</span><span><strong>${esc(i.title)}</strong><small${late?' class="late"':''}>${esc(sm)}</small></span><span class="end">${end}${CH}</span></button></div>`};
-const pin=i=>`<button class="pin" data-f="p${esc(i.id)}" data-a="open" data-id="${esc(i.id)}"><div class="pic" style="aspect-ratio:${tallOf(i)?'3/4':({place:'4/5',recipe:'1/1',article:'4/5',product:'1/1'})[i.kind]||'4/3'}">${cover(i)}</div><strong>${esc(i.title)}</strong><small>${esc(K[i.kind].n)}${i.amt?', '+money(i.amt):''}</small></button>`;
+const pin=i=>`<button class="pin" data-f="p${esc(i.id)}" data-a="open" data-id="${esc(i.id)}"><div class="pic" style="aspect-ratio:${tallOf(i)?'3/4':({place:'4/5',recipe:'1/1',article:'4/5',product:'1/1'})[i.kind]||'4/3'}">${cover(i)}</div><strong>${esc(i.title)}</strong><small>${esc(K[i.kind].n)}${i.amt?', '+money(i.amt):''}${placePic(i)?.city?', photo of '+esc(placePic(i).from):''}</small></button>`;
 const egs=()=>!cfg.hide&&samples.length?`<p class="sub r" style="text-align:center;margin-block:-8px">These are examples. <button class="link" data-a="hide" style="margin-block:-12px">Clear them</button></p>`:'';
 const chips=(g,f,a)=>{const l=g==='track'?live():sv(),ks=Object.entries(K).filter(([k,v])=>v.g===g&&(k===f||l.some(i=>i.kind===k)));return ks.length<2&&!f?'':`<div class="chips r" role="group" aria-label="Filter"><button class="chip" data-a="${a}" data-k="" aria-pressed="${!f}">All</button>${ks.map(([k,v])=>`<button class="chip" data-a="${a}" data-k="${k}" aria-pressed="${f===k}">${ic(v.i)}${esc(v.p)}</button>`).join('')}</div>`};
 const SEG=['#0a84ff','#30b0c7','#34c759','#ff9f0a','#ff453a','#8e8e93'];
@@ -211,7 +211,7 @@ function typed(){const p=dr.raw.trim()?parse(dr.raw):{title:'',kind:dr.side==='t
  /* subscriptions and bills repeat monthly unless something else was said */
  if(!p.every&&!/\btrial\b/i.test(dr.raw)&&(k==='sub'&&(dr.man.kind||!p.date)||k==='bill'&&dr.man.kind&&!p.date))p.every='month';
  for(const k in p)if(!dr.man[k])dr.i[k]=p[k];if(T(dr.i))soon1();
- const nm=bare(dr.raw)&&PICS.m.get(dr.i.url)?.t;if(nm&&!dr.man.title)dr.i.title=nm;live2(true);clearTimeout(lk);if(dr.i.url&&!PICS.m.has(dr.i.url)){const u=dr.i.url;lk=setTimeout(()=>PICS.get(u),400)}}
+ const nm=bare(dr.raw)&&PICS.m.get(dr.i.url)?.t;if(nm&&!dr.man.title)dr.i.title=nm;live2(true);clearTimeout(lk);const pk=picKey(dr.i);if(pk&&!PICS.m.has(pk))lk=setTimeout(()=>PICS.get(pk),pk.startsWith('place:')?900:400)}
 let lk;
 const byId=id=>all().find(i=>i.id===id);
 
