@@ -12,3 +12,5 @@
 #inst b{display:block;font-weight:600}#inst span{font-size:.882rem;color:var(--soft)}
 #inst button{width:44px;height:44px;display:grid;place-items:center}
 #toast,#toast:popover-open{top:calc(10px + var(--st))!important}
+.pasteR{display:grid;justify-items:center;margin-top:-14px}.pasteB{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding-inline:18px}
+.steps{list-style:none;counter-reset:s;margin:0;padding:4px 16px}.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;line-height:1.35}.steps li+li{border-top:.5px solid var(--line,#8e8e9340)}.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:#fff;font-weight:600;font-size:.882rem}
