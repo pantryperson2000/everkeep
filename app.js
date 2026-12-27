@@ -211,7 +211,7 @@ function typed(){const p=dr.raw.trim()?parse(dr.raw):{title:'',kind:dr.side==='t
  /* subscriptions and bills repeat monthly unless something else was said */
  if(!p.every&&!/\btrial\b/i.test(dr.raw)&&(k==='sub'&&(dr.man.kind||!p.date)||k==='bill'&&dr.man.kind&&!p.date))p.every='month';
  for(const k in p)if(!dr.man[k])dr.i[k]=p[k];if(T(dr.i))soon1();
- const nm=bare(dr.raw)&&PICS.m.get(dr.i.url)?.t;if(nm&&!dr.man.title)dr.i.title=nm;live2(true);clearTimeout(lk);const pk=picKey(dr.i);if(pk&&!PICS.m.has(pk))lk=setTimeout(()=>PICS.get(pk),pk.startsWith('place:')?900:400)}
+ const nm=bare(dr.raw)&&PICS.m.get(dr.i.url)?.t;if(nm&&!dr.man.title)dr.i.title=nm;live2(true);clearTimeout(lk);const pk=picKey(dr.i);if(pk&&!PICS.m.has(pk))lk=setTimeout(()=>PICS.get(pk),pk.startsWith('spots:')?1800:400)}
 let lk;
 const byId=id=>all().find(i=>i.id===id);
 
@@ -254,7 +254,7 @@ save(){const i={...dr.i};i.title=i.title.trim();if(!i.title){$('#f-title')?.focu
  /* a picked icon is remembered for that name, and picking "for me" forgets it */
  if(i.kind==='sub'&&i.icn!==undefined){const n=inorm(i.title);if(n&&n.length<80){if(i.icn&&i.icn!==autoIcon(i))setc('icl.'+n,i.icn);else if(learned(i))setc('icl.'+n,undefined)}}
  const isNew=dr.mode==='new',old=isNew?null:byId(i.id),g=K[i.kind].g;if(isNew){i.id=crypto.randomUUID();i.created=Date.now()}else if(old&&old.date!==i.date)i.seen=i.snooze=i.dom=i.paid='';if(old&&old.kind==='sub'&&i.kind!=='sub')i.gone=false;
- shut();put(i);if(isNew&&g==='track')fT='';if(isNew&&g==='save')fS='';if(isNew&&(tab==='track'||tab==='save')&&tab!==g){scr[g]=0;setTimeout(()=>go(g),calm()?0:300)}else redraw();if(isNew)setTimeout(()=>HERO.gulp(),300);buzz([10,40,14]);
+ shut();put(i);setTimeout(()=>PICS.scan(),700);if(isNew&&g==='track')fT='';if(isNew&&g==='save')fS='';if(isNew&&(tab==='track'||tab==='save')&&tab!==g){scr[g]=0;setTimeout(()=>go(g),calm()?0:300)}else redraw();if(isNew)setTimeout(()=>HERO.gulp(),300);buzz([10,40,14]);
  toast(isNew?(g==='track'?(i.date?'Tracking it. '+hint(i).split('. ')[0].replace(/\.$/,''):'Tracking it'):'Saved'):'Changes saved',()=>{isNew?del(i):put(old);redraw()},1)},
 hide(){conf({hide:true});redraw();toast('Examples cleared',()=>{conf({hide:false});redraw()})}, show(){conf({hide:false});redraw();toast('Examples are back')},
 another(){pick++;const y=scrollY;draw();scrollTo(0,y);$('[data-a=another]')?.focus({preventScroll:true});move($('.story'),[{opacity:0,transform:'translateX(60px) rotate(3deg) scale(.92)'},{opacity:1,transform:'none'}],SP.pop)},
