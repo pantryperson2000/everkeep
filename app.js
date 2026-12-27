@@ -204,14 +204,16 @@ const tysIn=()=>[...document.querySelectorAll('.ty')].forEach((c,n)=>move(c,[{op
 /* said how often but not when: count from today, and say so on the card */
 const soon1=()=>{const i=dr.i;if(dr.man.date)return;if(i.every&&(!i.date||dr.guess)){i.date=iso(step({...i,dom:0,date:iso(now())},1));dr.guess=true}else if(!i.every&&dr.guess){i.date='';dr.guess=false}};
 const NOSUB=/iphone|ipad|macbook|tiktok|linkedin/i;
-function typed(){const p=dr.raw.trim()?parse(dr.raw):{title:'',kind:dr.side==='track'?'oth':'note',date:'',amt:'',every:'',time:'',url:'',place:'',note:''};dr.guess=!!p.guess;delete p.guess;
+function typed(){const t0=dr.i.title;const p=dr.raw.trim()?parse(dr.raw):{title:'',kind:dr.side==='track'?'oth':'note',date:'',amt:'',every:'',time:'',url:'',place:'',note:''};dr.guess=!!p.guess;delete p.guess;
  if(p.kind==='note'&&dr.side==='track')p.kind=!p.url&&brand(p.title)&&!NOSUB.test(p.title)?'sub':'oth';
  const w=dr.raw.toLowerCase();for(const k in K)if(K[k].x&&K[k].n.length>2&&w.split(/[^\p{L}\p{N}]+/u).join(' ').includes(K[k].n.toLowerCase()))p.kind=k;if(K[p.kind].hid)p.kind=K[p.kind].g==='track'?'oth':'note';
  const k=dr.man.kind?dr.i.kind:p.kind;if(!dr.man.kind&&dr.raw.trim())dr.side=K[k].g===dr.ctx||dr.sided?dr.side:'';
  /* subscriptions and bills repeat monthly unless something else was said */
  if(!p.every&&!/\btrial\b/i.test(dr.raw)&&(k==='sub'&&(dr.man.kind||!p.date)||k==='bill'&&dr.man.kind&&!p.date))p.every='month';
  for(const k in p)if(!dr.man[k])dr.i[k]=p[k];if(T(dr.i))soon1();
- const nm=bare(dr.raw)&&PICS.m.get(dr.i.url)?.t;if(nm&&!dr.man.title)dr.i.title=nm;live2(true);clearTimeout(lk);const pk=picKey(dr.i);if(pk&&!PICS.m.has(pk))lk=setTimeout(()=>PICS.get(pk),pk.startsWith('spots:')?1800:400)}
+ const nm=bare(dr.raw)&&PICS.m.get(dr.i.url)?.t;if(nm&&!dr.man.title)dr.i.title=nm;if(dr.i.title!==t0)dr.i.at='';lookUp();live2(true)}
+/* ask for a picture shortly after the typing stops */
+const lookUp=()=>{clearTimeout(lk);const pk=picKey(dr.i),spot=pk.startsWith('sites:');PICS.soon='';if(!pk||PICS.m.has(pk))return;if(navigator.onLine&&(spot||clip(pk)))PICS.soon=pk;lk=setTimeout(()=>PICS.get(pk),spot?1100:400)};
 let lk;
 const byId=id=>all().find(i=>i.id===id);
 
@@ -221,6 +223,8 @@ async function change(i,o,msg,dir=1){if(busyCard)return;const old={...i};if(dlg.
  buzz(12);put({...i,...o});redraw();toast(msg,()=>{put(old);redraw()},!o.snooze)}
 const press1=(e,ok)=>e.parentElement.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',b===e));
 const A={
+/* picked from the list of places with that name */
+spot(e){const i=dr.i,x=PICS.m.get(picKey(i))?.pick?.[+e.dataset.n];if(!x)return;buzz(9);i.place=x.addr;i.at=x.at;dr.man.place=1;clearTimeout(lk);const k=picKey(i);if(dr.mode==='view'){put(i);PICS.get(k);const y=$('.sheet').scrollTop;sheet();$('.sheet').scrollTop=y;redraw();return}if($('#f-place'))$('#f-place').value=i.place;PICS.get(k);live2()},
 go:e=>go(e.dataset.t), page(e){push(e.dataset.p)}, back(){pop()},
 add(e){if(dlg.open)return;dr=blank();const k=e.dataset?.k;if(k&&K[k]){dr.pre=1;dr.man.kind=1;dr.i.kind=k;dr.ctx=dr.side=K[k].g;dr.i.every=/^(sub|bill)$/.test(k)?'month':'';soon1()}present(e);tysIn();if(!PHONE.matches)$('#raw').focus({preventScroll:true})}, close(){shut()}, undo(){const u=und;und=null;hush();u?.()},
 open(e){if(dlg.open)return;const i=byId(e.dataset.id);if(i){dr={mode:'view',raw:'',man:{},i:{...i}};present(e.querySelector?.('.pic,.tile')||e.closest?.('.card')||e)}},
