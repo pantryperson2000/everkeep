@@ -1,6 +1,6 @@
 /* one set of gestures for a finger and a mouse */
 const ctx=$('#ctx');let swiped=0,hand=null,openRow=null;
-const PRESS='.btn,.chip,.pin,.story,.kind,.x,.qa,.sw12,.look,.gly,.pf,.link,.item,button.row,a.row,.cd,.th,.mst button,.switch,.segc,.vid,#plus,#back';
+const PRESS='.btn,.ty,.chip,.pin,.story,.kind,.x,.qa,.sw12,.look,.gly,.pf,.link,.item,button.row,a.row,.cd,.th,.mst button,.switch,.segc,.vid,#plus,#back';
 /* pressed look: at once for buttons, a beat later for rows so a scroll does not flash them, and never too short to see */
 let pr=null;function letgo(now0){if(!pr)return;const p=pr;pr=null;clearTimeout(p.t);if(now0&&!p.on){p.el.classList.add('dn')}const w=now0?Math.max(0,110-(performance.now()-(p.on||performance.now()))):0;setTimeout(()=>p.el.classList.remove('dn'),w)}
 function pressOn(el,touch){letgo();const p=pr={el,on:0},f=()=>{p.on=performance.now();el.classList.add('dn')};if(touch&&el.matches('.item,.row,.pin,.story,.kind'))p.t=setTimeout(f,70);else f()}
@@ -69,11 +69,12 @@ document.addEventListener('click',e=>{if(performance.now()-swiped<350){if(e.deta
  if(openRow&&b?.classList.contains('item')&&openRow.contains(b)){shutRow();return}if(b){if(!b.disabled&&b.dataset.a)A[b.dataset.a]?.(b)}else if((e.target.closest('.dim')||e.target===dlg)&&performance.now()-upAt>600)shut()});
 const quiet=t=>{const p=t.dataset.p,v=t.type==='range'?+t.value:t.tagName==='SELECT'&&p.startsWith('lead.')?+t.value:t.value;return[p,v]};
 let nt;document.addEventListener('input',e=>{const t=e.target,v=t.value;
- if(t.id==='raw'){dr.raw=v;typed()}else if(t.id==='q'){q=v;$('[data-a=clear]').hidden=!v;$('#res').innerHTML=results()}
+ if(t.id==='raw'){dr.raw=v;typed();if(PHONE.matches)inView()}else if(t.id==='q'){q=v;$('[data-a=clear]').hidden=!v;$('#res').innerHTML=results()}
  else if(t.id==='name'){clearTimeout(nt);nt=setTimeout(()=>{setc('name',v.trim());if(!cfg.av?.p&&!cfg.av?.e)newFace()},500)}
  else if(t.id==='c-name'){dr.c.n=v;$('#save').disabled=!v.trim()}
  else if(t.type==='range'&&t.dataset.p){const[p,n]=quiet(t);t.style.setProperty('--v',pct(n,+t.min,+t.max));setc(p,n,true);applyCfg()}
- else if(/^(?:f-every|ev-[nu])$/.test(t.id)&&dr){dr.man.every=1;const c=$('#evc'),own=t.id==='f-every'?v==='x':true;if(own){const n=+$('#ev-n').value.replace(/\D/g,'')||0;dr.i.every=n?($('#ev-u').value+Math.min(n,999)):''}else dr.i.every=v;if(c.hidden===own)grow(()=>c.hidden=!own);live2()}
+ else if(/^ev-[nu]$/.test(t.id)&&dr){dr.man.every=1;const n=+$('#ev-n').value.replace(/\D/g,'')||0;dr.i.every=n?($('#ev-u').value+Math.min(n,999)):'';if(asks()&&n)soon1();if($('#f-date'))$('#f-date').value=dr.i.date;live2()}
+ else if(t.id==='f-date'&&dr){dr.man.date=1;dr.guess=false;dr.i.date=v;const s=$('#f-len');if(s){const n=lenAt(dr.i);s.classList.toggle('unset',n<0);s.style.setProperty('--at',Math.max(0,n));[...s.children].forEach((b,m)=>b.setAttribute('aria-pressed',m===n))}live2()}
  else if(t.id.startsWith('f-')&&dr){const k=t.id.slice(2);dr.man[k]=1;dr.i[k]=k==='amt'?v.replace(',','.').replace(/[^\d.]/g,''):v;live2()}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset?.p)return;const[p,v]=quiet(t);setc(p,v);applyCfg();if(p.startsWith('lead.')&&dr?.mode==='view'){const y=$('.sheet').scrollTop;sheet();$('.sheet').scrollTop=y;redraw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&dr&&e.target.matches('input')&&dlg.contains(e.target)&&!$('#save')?.disabled){e.preventDefault();A[dr.cat!=null?'catsave':'save']()}if(e.key==='Escape'&&page&&!dlg.open&&!ctx.open)pop()});

@@ -22,7 +22,7 @@ function say(i){const n=left(i),m=i.amt?money(i.amt):'',ev=i.every?EV[i.every].t
  case'plan':return n<0?[`This was ${inN(n)}`,`On ${long(i.date)}${at}.`]:[cap(inN(n)),`${long(i.date)}${at}.`];
  default:return n<0?[span(n)+' overdue',`It was due on ${long(i.date)}.`]:[`Due ${inN(n)}`,`${long(i.date)}${at}${ev?', then '+ev:''}.`]}}
 /* everything you can do: [action or link, label, icon, what it does, colour] */
-const GO={video:['Watch Video','Pick a Time to Watch'],place:['Open Link','Plan a Visit'],recipe:['Open Recipe','Plan to Cook It'],article:['Read Article','Pick a Time to Read'],product:['Open Shop Page','Set a Reminder']};
+const GO={sub:['Manage or Cancel'],bill:['Pay Online'],video:['Watch Video','Pick a Time to Watch'],place:['Open Link','Plan a Visit'],recipe:['Open Recipe','Plan to Cook It'],article:['Read Article','Pick a Time to Read'],product:['Open Shop Page','Set a Reminder']};
 const GR='#248a3d',RE='#d70015',BL='#0071e3',OR='#c25400',find=(u,i)=>u+encodeURIComponent(i.title);
 function can(i){const a=[],t=T(i),s=isSoon(i),nx=i.every&&i.date?day(next(i)):'';
  if(t&&!i.done){
@@ -49,9 +49,9 @@ function ring(i){const n=left(i),per=i.every?MO[i.every]*30.44:i.kind==='war'&&i
  return`<span class="ring${n<0&&!i.done?' late':''}" ${kc(i.kind)}><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><circle class="arc" cx="40" cy="40" r="35" pathLength="100" style="--f:${(f*100).toFixed(1)}"/></svg>${a===''?ic(i.done?IC.check:IC.cal):`<b>${a}</b><small>${b}</small>`}</span>`}
 const nextBox=i=>{if(!T(i))return'';const[h,p]=say(i);return`<div class="box nx">${ring(i)}<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></div>`};
 const actRow=i=>([a,l,p,h,c,f])=>{const x=`<span class="dot" style="--b:${c}">${ic(p)}</span><span>${l}<small>${h}</small></span>`;return a.startsWith('https')?`<a class="row do" target="_blank" rel="noopener" href="${a}">${x}<svg class="chev out" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2h8v8M12 2L2 12"/></svg></a>`:`<button class="row do" data-a="${a}" data-id="${esc(i.id)}" ${f?`data-f="${f}"`:''}>${x}</button>`};
-const FL={date:{sub:'Next payment',bill:'Due date',war:'Covered until',doc:'Expires',plan:'Date'},amt:{war:'Price paid',doc:'Cost'}}, fl=(f,k)=>FL[f]?.[k]||{date:'Date',amt:'Price',every:'Repeats',time:'Time',place:'Address',url:'Link',note:'Note'}[f];
+const FL={date:{sub:'Next payment',bill:'Due date',war:'Covered until',doc:'Expires',plan:'Date'},amt:{war:'Price paid',doc:'Cost'},url:{sub:'Where to cancel',bill:'Where to pay'},every:{sub:'How often',bill:'How often',oth:'How often',plan:'How often'}}, fl=(f,k)=>FL[f]?.[k]||{date:'Date',amt:'Price',every:'Repeats',time:'Time',place:'Address',url:'Link',note:'Note'}[f];
 /* which facts belong to which kind */
-const FS1=k=>K[k].g==='track'?(k==='war'?['date','amt']:k==='doc'?['date']:k==='sub'||k==='bill'?['date','every','amt']:['date','time','every','amt']):k==='place'?['place']:k==='product'?['amt']:[];
+const FS1=k=>K[k].g==='track'?(k==='war'?['date','amt']:k==='doc'?['date']:k==='sub'||k==='bill'?['date','every','amt']:k==='plan'?['date','time','place','every','amt']:['date','time','every','amt']):k==='place'?['place']:k==='product'?['amt']:[];
 function viewSheet(i){const t=T(i),m=mon(i),val={date:i.date&&fmt(i.date,{weekday:'short',month:'short',day:'numeric'}),every:i.every?EV[i.every]:t?'Never':'',amt:i.amt?money(i.amt):'',time:clock(i.time),place:i.place,url:i.url&&host(i.url),note:''};
  const up=t&&!i.done&&i.every&&i.date?[0,1,2,3].map(k=>iso(step(i,k))):[];
  return bar3(XB,esc(K[i.kind].n),`<button class="x txt" data-a="edit">Edit</button>`)+`<div id="pre">${heroV(i)}</div>${nextBox(i)}

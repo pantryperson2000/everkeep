@@ -23,5 +23,5 @@ A.cropno=()=>CROP.shut();A.cropok=()=>{const u=CROP.save();CROP.shut();setc('av.
 /* your own picture on anything you keep */
 A.pic=()=>$('#pimg').click();A.nopic=()=>{dr.i.img='';repic()};
 const picRow=i=>`<div class="box" id="prow"><button class="row plain act" data-a="pic"><span>${mine(i)?'Change Picture':'Add a Picture'}</span></button>${mine(i)?`<button class="row plain bad" data-a="nopic"><span>Remove Picture</span></button>`:''}</div>`;
-const repic=()=>{$('#pre').innerHTML=prev(dr.i);$('#prow').outerHTML=picRow(dr.i)};
+const repic=()=>{$('#pre').innerHTML=prev(dr.i);$('#pre').hidden=!showPre(dr.i)&&!mine(dr.i);$('#prow').outerHTML=picRow(dr.i)};
 picked('#pimg',f=>shrink(f,(m,c,x)=>{const k=Math.min(1,560/Math.max(m.naturalWidth,m.naturalHeight));c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height)}).then(c=>{if(!dlg.open||!dr?.i)return;let q=.82,u;do u=c.toDataURL('image/jpeg',q);while(u.length>4e4&&(q-=.08)>.25);dr.i.img=u;repic();move($('#pre'),[{transform:'scale(.92)',opacity:.4},{transform:'none',opacity:1}],SP.pop);buzz(9)}).catch(()=>toast("That photo couldn't be opened")));

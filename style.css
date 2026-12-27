@@ -272,7 +272,7 @@ dialog::backdrop{background:none}
 .grab>div>:last-child{justify-self:end}
 .x{width:44px;height:44px;border-radius:22px;background:var(--cell2);display:grid;place-items:center;box-shadow:0 2px 12px #00000012}
 .x.go{background:var(--tint);color:var(--ontint)}.x.txt{width:auto;padding:0 17px;font-weight:500}.x[disabled]{background:var(--fill);color:var(--dimmer);box-shadow:none}
-#raw{width:100%;border:0;border-radius:26px;background:var(--cell2);padding:16px 18px;font-size:max(16px,1.176rem);line-height:1.3;resize:none;min-height:88px;display:block;outline-offset:0}
+#raw{width:100%;border:0;border-radius:26px;background:var(--cell2);padding:16px 18px;font-size:max(16px,1.176rem);line-height:1.3;resize:none;min-height:56px;overflow:hidden;display:block;outline-offset:0}
 #raw::placeholder{color:var(--soft);opacity:1}
 .form .row{grid-template-columns:minmax(0,auto) minmax(0,1fr)}
 .form .row textarea{width:100%;border:0;background:none;outline:0;padding:8px 0;font-size:max(16px,1rem);min-height:72px;resize:none;display:block}
@@ -461,3 +461,13 @@ html:not([data-ai]) .ai-only,html:not([data-dl]) .dl-only,[data-dl] .no-dl{displ
 .story .pic img{transform:scale(1.12) translateY(var(--sy,0))}
 #evc[hidden]{display:none}#evc{grid-template-columns:minmax(0,1fr) auto}#evc .pop,#evc .pop select{max-width:none;width:auto;min-width:86px;text-overflow:clip}.evc{display:flex;gap:10px;align-items:center;justify-self:end}.evc input{width:62px;text-align:center;background:var(--fill);border-radius:10px;min-height:36px;padding:0 8px}
 .mo.clr .face{color:#1d1d1f;text-shadow:none}.mo.clr .face .ic{filter:none}[data-mode=dark] .mo.clr .face{color:#fff}.mo.clr.flat .face{--c:#f3f7fb;--d:#cfd9e5}[data-mode=dark] .mo.clr.flat .face{--c:#4a4d54;--d:#26282d}
+
+/* adding something: big type buttons, then only what that type needs */
+.tys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ty{position:relative;min-height:88px;border-radius:22px;background:var(--cell2);display:grid;justify-items:center;align-content:center;gap:8px;padding:10px 4px;font-size:max(12px,.824rem);transition:scale .45s var(--spring),background .3s,color .2s,box-shadow .3s}
+.ty b{font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ty span{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--t);background:linear-gradient(180deg,var(--c),var(--d));transition:background .3s,scale .5s var(--spring)}.ty .ic{width:22px;height:22px}
+.ty.dn{scale:.93}.ty[aria-pressed=true]{background:linear-gradient(175deg,var(--c),var(--d));color:var(--t);box-shadow:0 10px 20px -12px var(--d)}.ty[aria-pressed=true] b{font-weight:600}.ty[aria-pressed=true] span{background:#ffffff38;scale:1.08}
+.form .row.stackd{grid-template-columns:minmax(0,1fr)}.segc.unset::before{opacity:0}#pre[hidden],#more[hidden],#side[hidden]{display:none}#more{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.moreb .ic{transition:rotate .45s var(--spring)}.moreb[aria-expanded=true] .ic{rotate:90deg}
+#f-every:focus{outline:0}.sheet .segc button{padding:0 1px}
