@@ -23,7 +23,7 @@ rowA.innerHTML=TABS.map(([t,n,i])=>`<button class="tab" data-t="${t}"><svg class
 rowB.innerHTML=TABS.map(([t,n,i])=>`<div class="tab" style="--a:var(--${t})"><svg class="ic" viewBox="0 0 24 24">${i}</svg><span>${n}</span></div>`).join('');
 const B={p:0,v:0,to:0,l:0,lt:0,k:0,kv:0,kt:0,s:0,sv:0,raf:0,last:0,drag:false,on:-1};
 function layBar(){
- const W=lerp(Math.min(innerWidth-28,430),274,B.k),H=lerp(cfg.labels===false?58:66,52,B.k),iw=W-8,tw=iw/5,lw=tw+2,lh=H-8,cx=(B.p+.5)*tw;
+ const W=lerp(Math.min(innerWidth-28,430),274,B.k),H=lerp(66,52,B.k),iw=W-8,tw=iw/5,lw=tw+2,lh=H-8,cx=(B.p+.5)*tw;
  const st=clamp(Math.abs(B.v)*tw/3000,0,.34),sx=1+st+.17*B.l,sy=1-st*.5+.2*B.l,m=1+.2*B.l;
  bar.style.cssText=`width:${W}px;height:${H}px;--r:${H/2}px;--k:${B.k};--bs:${1+.025*B.l+B.s};--glow:${B.l};--px:${cx+4}px;--py:50%;--h1:${cx-lw/2*sx+2}px;--h2:${cx+lw/2*sx-2}px;--l:${B.l};--ang:${135+scrollY*.12+(B.p-2)*14}deg`;
  lens.style.width=lw+'px';lens.style.height=lh+'px';lens.style.transform=`translateX(${4+cx-lw/2}px) scale(${sx},${sy})`;
@@ -47,7 +47,7 @@ bar.addEventListener('pointerup',e=>drop(e,true));bar.addEventListener('pointerc
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)go(b.dataset.t)});
 /* the bar gets out of the way going down and comes back going up */
 let sy0=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-sy0,end=innerHeight+y>document.documentElement.scrollHeight-40;
- if(y<40)B.kt=0;else if(d>7&&!end&&cfg.shrink!==false)B.kt=1;else if(d<-7)B.kt=0;if(Math.abs(d)>7||y<40)sy0=y;
+ if(y<40)B.kt=0;else if(d>7&&!end)B.kt=1;else if(d<-7)B.kt=0;if(Math.abs(d)>7||y<40)sy0=y;
  topbar();wakeBar();if(!B.raf)layBar();HERO.ly2=clamp(y/500,0,1);$('#plus').style.setProperty('--ang',135+y*.2+'deg');const m=$('.memo .pic');if(m){const r=m.getBoundingClientRect();m.style.setProperty('--sy',clamp((r.top+r.height/2-innerHeight/2)/innerHeight*-14,-6,6)+'%')}},{passive:true});
 addEventListener('resize',()=>{layBar();bend()});
 /* Chromium can bend the page behind the bar with a displacement map; Safari and Firefox keep the soft version */
@@ -105,13 +105,13 @@ prog(){const g=this.gl,P=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,VS]
  g.linkProgram(P);g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(P,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
  g.bindTexture(g.TEXTURE_2D,g.createTexture());for(const[k,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);
  g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);this.u=new Proxy({},{get:(o,k)=>o[k]??=g.getUniformLocation(P,k)})},
-size(){const w=this.el.clientWidth,h=this.el.clientHeight;if(!w||!h)return;const d=Math.min(2,devicePixelRatio||1);if(this.w===w&&this.h===h&&this.d===d&&this.z===cfg.orbZ)return;this.z=cfg.orbZ;this.w=w;this.h=h;this.d=d;for(const c of[this.cg,this.cf,this.cb]){c.width=Math.round(w*d);c.height=Math.round(h*d)}this.cx=w/2;this.cy=h*.47;this.r=(w>=760?86:80)*(cfg.orbZ||1);this.btn.style.width=this.btn.style.height=this.r*2+'px';this.btn.style.margin=-this.r+'px';this.frame(performance.now(),true);this.wake()},
+size(){const w=this.el.clientWidth,h=this.el.clientHeight;if(!w||!h)return;const d=Math.min(2,devicePixelRatio||1);if(this.w===w&&this.h===h&&this.d===d)return;this.w=w;this.h=h;this.d=d;for(const c of[this.cg,this.cf,this.cb]){c.width=Math.round(w*d);c.height=Math.round(h*d)}this.cx=w/2;this.cy=h*.47;this.r=(w>=760?86:80);this.btn.style.width=this.btn.style.height=this.r*2+'px';this.btn.style.margin=-this.r+'px';this.frame(performance.now(),true);this.wake()},
 face(i){const c=document.createElement('canvas');c.width=c.height=132;const x=c.getContext('2d'),k=K[i.kind];x.beginPath();x.arc(66,66,62,0,7);x.save();x.clip();
  const g=x.createLinearGradient(20,0,90,132);g.addColorStop(0,k.c);g.addColorStop(1,k.d);x.fillStyle=g;x.fillRect(0,0,132,132);
  const shine=()=>{x.save();x.beginPath();x.arc(66,66,60.500,0,7);x.lineWidth=4;const s=x.createLinearGradient(20,10,112,122);s.addColorStop(0,'#ffffffe6');s.addColorStop(.45,'#ffffff30');s.addColorStop(1,'#ffffff90');x.strokeStyle=s;x.stroke();x.restore()};
  if(k.g==='track'){x.translate(33,33);x.scale(2.75,2.75);x.strokeStyle=k.t;x.lineWidth=2.1;x.lineCap=x.lineJoin='round';x.stroke(new Path2D(k.i));x.restore();shine()}
  else{const m=new Image,pc=picOf(i);m.onload=()=>{if(pc){const k=132/Math.min(m.width,m.height);x.drawImage(m,66-m.width*k/2,66-m.height*k/2,m.width*k,m.height*k)}else x.drawImage(m,-22,0,176,132);x.restore();shine();if(calm())this.frame(0,true)};m.src=pc||'data:image/svg+xml,'+encodeURIComponent(art(i).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" '))}return c},
-set(mode,items){if(mode!==this.mode){this.sats.clear();this.mode=mode}const boot=!this.sats.size,seen=new Set;const hu=hue(mode);this.el.style.setProperty('--o1',hu[1]);this.el.style.setProperty('--o2',hu[2]);this.btn.classList.toggle('ink',isClear(mode));if(cfg.sats===false)items=[];else if(!items.length)items=Object.keys(K).filter(k=>K[k].g===mode&&!K[k].hid).map(k=>({id:'k:'+k,kind:k,title:K[k].n,ghost:1}));
+set(mode,items){if(mode!==this.mode){this.sats.clear();this.mode=mode}const boot=!this.sats.size,seen=new Set;const hu=hue(mode);this.el.style.setProperty('--o1',hu[1]);this.el.style.setProperty('--o2',hu[2]);this.btn.classList.toggle('ink',isClear(mode));if(!items.length)items=Object.keys(K).filter(k=>K[k].g===mode&&!K[k].hid).map(k=>({id:'k:'+k,kind:k,title:K[k].n,ghost:1}));
  items.slice(0,9).forEach((i,n)=>{seen.add(i.id);let s=this.sats.get(i.id);const key=i.kind+picOf(i).length+i.title+K[i.kind].c+K[i.kind].i;if(!s){s={id:i.id,g:0,gv:0,wait:boot?n*.07:.38};this.sats.set(i.id,s)}if(s.key!==key){s.key=key;s.im=this.face(i)}s.gt=1;s.n=n;s.size=n<3?25:n<6?21:18});
  for(const[k,s]of this.sats)if(!seen.has(k))s.gt=0;
  const N=[0,0];[...this.sats.values()].filter(s=>s.gt).sort((a,b)=>a.n-b.n).forEach(s=>{s.ring=s.n%2;s.k=N[s.ring]++});this.N=N;for(const s of this.sats.values())if(s.gt&&s.o==null)s.o=s.k/Math.max(1,N[s.ring])*6.283+s.ring*.9;

@@ -62,9 +62,9 @@ svg{display:block}
 .glass{position:fixed;z-index:6;--r:22px;border-radius:var(--r);box-shadow:0 8px 30px #00000024,0 0 0 .5px #0000000d;--ang:135deg}
 :where([data-mode=dark]) .glass{box-shadow:0 8px 30px #0009,0 0 0 .5px #0000}
 .glass>.g1,.glass>.g2{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.g1{background:rgb(255 255 255/calc(.16 + var(--fr,0)*.6));-webkit-backdrop-filter:blur(9px) saturate(1.7);backdrop-filter:blur(calc(9px + var(--fr,0)*9px)) saturate(1.7)}
-:where([data-mode=dark]) .g1{background:rgb(14 14 20/calc(.38 + var(--fr,0)*.42))}
-.bends .g1{backdrop-filter:url(#bend) blur(calc(2.500px + var(--fr,0)*6px)) saturate(1.7)}
+.g1{background:rgb(255 255 255/.16);-webkit-backdrop-filter:blur(9px) saturate(1.7);backdrop-filter:blur(9px) saturate(1.7)}
+:where([data-mode=dark]) .g1{background:rgb(14 14 20/.38)}
+.bends .g1{backdrop-filter:url(#bend) blur(2.500px) saturate(1.7)}
 .g2{-webkit-backdrop-filter:blur(2px) saturate(1.5) brightness(1.08);backdrop-filter:blur(2px) saturate(1.5) brightness(1.08);padding:4px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.75}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #ffffff80,inset 0 0 12px #ffffff40,inset 0 -7px 10px -8px #ffffffb0;background:radial-gradient(120px 86px at var(--px,50%) var(--py,50%),rgb(255 255 255/calc(var(--glow,0)*.75)),#0000) no-repeat}
 :where([data-mode=dark]) .glass::before{box-shadow:inset 0 1px 0 #ffffff66,inset 0 0 0 1px #ffffff3d,inset 0 0 12px #ffffff12,inset 0 -7px 10px -8px #ffffff40}
@@ -77,7 +77,6 @@ svg{display:block}
 :where([data-mode=dark]) .tab svg{filter:drop-shadow(0 0 4px #000000b0)}
 .tab span{position:absolute;inset:auto 0 9px;text-align:center;font-weight:600;letter-spacing:-.01em;opacity:calc(1 - var(--k,0)*1.7);text-shadow:0 0 5px #fff,0 0 12px #fffc}
 :where([data-mode=dark]) .tab span{text-shadow:0 0 5px #000c,0 0 12px #0009}
-[data-nolab] .tab span{display:none}[data-nolab] .tab svg{top:calc(16px - var(--k,0)*4px)}
 #bar>.tabs{-webkit-mask:linear-gradient(90deg,#000 var(--h1,0px),#0000 0 var(--h2,0px),#000 0);mask:linear-gradient(90deg,#000 var(--h1,0px),#0000 0 var(--h2,0px),#000 0)}
 .lens{position:absolute;z-index:2;left:0;top:4px;overflow:hidden;border-radius:99px;pointer-events:none;background:rgb(230 230 236/calc(.74 - var(--l,0)*.68));will-change:transform}
 :where([data-mode=dark]) .lens{background:rgb(84 84 92/calc(.56 - var(--l,0)*.46))}
@@ -389,7 +388,6 @@ html:not([data-ai]) .ai-only,html:not([data-dl]) .dl-only,[data-dl] .no-dl{displ
 .stage .dr6{width:46%;height:80px;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ink) 20%,var(--cell))}.dr6 i{inset:22px 4px 4px;border-radius:12px;background:var(--cell);animation:d6 3.200s cubic-bezier(.4,0,.2,1) infinite}.f-pull{animation:f6 3.200s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes d6{0%,18%{transform:none}46%,72%{transform:translateY(70px)}94%,100%{transform:none}}@keyframes f6{0%,8%{opacity:0;transform:translateY(-14px)}18%{opacity:1;transform:translateY(-14px)}46%{opacity:1;transform:translateY(34px)}56%,100%{opacity:0;transform:translateY(34px)}}
 /* list spacing */
-[data-dense=tight] .item{min-height:54px;padding-block:5px}[data-dense=tight] .item .tile{width:38px;height:38px}[data-dense=roomy] .item{min-height:80px;padding-block:15px}
 /* messages sit above everything, with a tick that draws itself */
 #toast:popover-open{inset:auto;left:50%;top:10px;margin:0;border:0}
 .tk{color:#30d158;width:22px;height:22px;stroke-width:3;margin-left:-6px}.tk path{stroke-dasharray:1;animation:tk .45s .18s cubic-bezier(.3,.7,.3,1) backwards}
