@@ -8,7 +8,7 @@ const LIN=CSS.supports('transition-timing-function','linear(0,1)');
 /* a real spring, sampled into an easing the browser can run off the main thread */
 function spring(k,c){let x=0,v=0,t=0,p=[0];while(t<1.6){for(let i=0;i<4;i++){v+=(k*(1-x)-c*v)/240;x+=v/240}t+=1/60;p.push(x);if(Math.abs(1-x)<.0015&&Math.abs(v)<.02)break}
  const q=p.filter((_,i)=>i%2===0||i===p.length-1);q[q.length-1]=1;return{duration:t*1000,easing:LIN?`linear(${q.map(n=>+n.toFixed(4)).join(',')})`:'cubic-bezier(.3,1.3,.5,1)'}}
-const SP={};function setSprings(){const f={calm:1.55,bouncy:.68}[cfg.spring]||1;SP.soft=spring(170,21*f);SP.pop=spring(330,19*f);SP.snap=spring(430,36);SP.sheet=spring(250,25*f)}setSprings();
+const SP={};function setSprings(){const f={calm:1.55,bouncy:.68}[cfg.spring]||1;SP.soft=spring(170,21*f);SP.pop=spring(330,19*f);SP.snap=spring(430,36);SP.sheet=spring(250,25*f);SP.open=spring(118,20.5*f);SP.rise=spring(125,18*f)}setSprings();
 const move=(el,fr,sp=SP.soft,o={})=>calm()?el.animate([{opacity:0},{opacity:1}],{duration:1}):el.animate(fr,{...sp,fill:'backwards',...o});
 
 /* ---------- tab bar ---------- */
