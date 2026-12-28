@@ -173,7 +173,7 @@ dlg.addEventListener('pointerdown',e=>{const g=e.target.closest('.grab');if(!g||
  const mv=x=>{dy=x.clientY-y0;const v=dy>0?dy:dy/5;s.style.transform=`translateY(${v}px)`;$('.dim').style.opacity=clamp(1-dy/500,.2,1)},up=()=>{g.removeEventListener('pointermove',mv);if(dy>130||(dy>40&&dy/(performance.now()-t0)>.6)){shut(true);return}const v=s.style.transform;s.style.transform='';$('.dim').style.opacity='';if(v)move(s,[{transform:v},{transform:'none'}],SP.pop)};
  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up,{once:true});g.addEventListener('pointercancel',up,{once:true})});
 if(window.visualViewport){const f=()=>dlg.style.setProperty('--kb',Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop)+'px');visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f)}
-/* on a phone, the card sits on top of the keyboard while something is being typed.
+/* on a phone, the card slides up behind the keyboard while something is being typed.
    some phones do not tell a page inside an app how tall the keyboard is, so room is left for it either way */
 const PHONE=matchMedia('(hover:none) and (pointer:coarse)'), TYPES='textarea,input:not([type=date],[type=time],[type=range],[type=file])';let tall=innerHeight,kbT=0;
 const typing=()=>dlg.open&&dlg.contains(document.activeElement)&&document.activeElement.matches(TYPES);
@@ -183,11 +183,12 @@ function room(){const v=window.visualViewport,H=dlg.clientHeight||innerHeight,z=
  if(cov>120){heard=true;gap=Math.max(0,H-v.height-v.offsetTop);off=v.offsetTop;if(Math.abs(cov-kbSeen)>2){kbSeen=Math.round(cov);try{localStorage.setItem('everkeep.kb',kbSeen)}catch{}}}
  else if(tall-H>120)gap=0;else if(heard&&performance.now()-upAt>900)gap=0;else gap=Math.min(kbSeen||H*.46,H*.62);
  dlg.style.setProperty('--gap',Math.round(gap)+'px');dlg.style.setProperty('--off',Math.round(off)+'px')}
-/* the card rides on top of the keyboard, and glides whenever its place changes */
-function glide(fn){const s=$('.sheet');if(!s)return fn();const a=s.getBoundingClientRect();fn();const b=s.getBoundingClientRect(),d=a.bottom-b.bottom;if(!calm()&&!s.classList.contains('m')&&Math.abs(d)>1){s.getAnimations().forEach(x=>x.id==='glide'&&x.cancel());s.animate([{transform:`translateY(${d}px)`},{transform:'none'}],SP.soft).id='glide'}}
+/* the card slides whenever its place changes: up as one piece, and back down to its own size */
+function glide(fn){const s=$('.sheet');if(!s)return fn();const a=s.getBoundingClientRect();fn();s.getAnimations().forEach(x=>x.id==='glide'&&x.cancel());const b=s.getBoundingClientRect(),d=a.top-b.top,H=dlg.clientHeight;if(calm()||s.classList.contains('m')||Math.abs(d)<=1)return;
+ s.animate(d>0?[{transform:`translateY(${d}px)`},{transform:'none'}]:[{height:a.height+'px',bottom:H-a.bottom+'px'},{height:b.height+'px',bottom:H-b.bottom+'px'}],d>0?SP.soft:SP.sheet).id='glide'}
 function lift(on){const s=$('.sheet');if(!s||shutting)return;if(dlg.classList.contains('up')===on){if(on)glide(room);return}if(on){upAt=performance.now();sy1=scrollY;setTimeout(()=>{if(typing())glide(room)},950)}else if(Math.abs(scrollY-sy1)>1)scrollTo(0,sy1);glide(()=>{if(on)room();dlg.classList.toggle('up',on)})}
-const inView=()=>{const s=$('.sheet'),e=document.activeElement;if(!typing()||!s)return;const a=s.getBoundingClientRect(),b=(e.closest('.row')||e).getBoundingClientRect(),t=a.top+66;if(b.top<t||b.bottom>a.bottom-14)s.scrollTop+=b.height>a.height-80?b.top-t:b.top<t?b.top-t:b.bottom-a.bottom+14};
-dlg.addEventListener('focusin',()=>{clearTimeout(kbT);if(PHONE.matches&&typing()){lift(true);inView();setTimeout(inView,350)}});
+let ivT;const inView=()=>{const s=$('.sheet'),e=document.activeElement;if(!typing()||!s)return;const a=s.getBoundingClientRect(),b=(e.closest('.row')||e).getBoundingClientRect(),t=a.top+66,end=a.bottom-(dlg.classList.contains('up')?parseFloat(dlg.style.getPropertyValue('--gap'))||0:0)-14;if(b.top<t||b.bottom>end)s.scrollTop+=b.height>end-t?b.top-t:b.top<t?b.top-t:b.bottom-end};
+dlg.addEventListener('focusin',()=>{clearTimeout(kbT);if(PHONE.matches&&typing()){lift(true);inView();setTimeout(inView,350);clearTimeout(ivT);ivT=setTimeout(inView,750)}});
 dlg.addEventListener('focusout',()=>{clearTimeout(kbT);kbT=setTimeout(()=>{if(!typing())lift(false)},160)});
 dlg.addEventListener('close',()=>dlg.classList.remove('up'));
 const kbMove=e=>{if(!typing()){if(!dlg.classList.contains('up'))tall=innerHeight}else if(PHONE.matches){glide(room);if(e.type!=='scroll')inView()}};addEventListener('resize',kbMove);window.visualViewport?.addEventListener('resize',kbMove);window.visualViewport?.addEventListener('scroll',kbMove);
