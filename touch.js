@@ -71,10 +71,11 @@ const quiet=t=>{const p=t.dataset.p,v=t.type==='range'?+t.value:t.tagName==='SEL
 let nt;document.addEventListener('input',e=>{const t=e.target,v=t.value;
  if(t.id==='raw'){dr.raw=v;typed();if(PHONE.matches)inView()}else if(t.id==='q'){q=v;$('[data-a=clear]').hidden=!v;$('#res').innerHTML=results()}
  else if(t.id==='name'){clearTimeout(nt);nt=setTimeout(()=>{setc('name',v.trim());if(!cfg.av?.p&&!cfg.av?.e)newFace()},500)}
+ else if(t.id==='p-amt'){$('#save').disabled=!(+v.replace(',','.').replace(/[^\d.]/g,'')>0)}
  else if(t.id==='c-name'){dr.c.n=v;$('#save').disabled=!v.trim()}
  else if(t.type==='range'&&t.dataset.p){const[p,n]=quiet(t);t.style.setProperty('--v',pct(n,+t.min,+t.max));setc(p,n,true);applyCfg()}
  else if(/^ev-[nu]$/.test(t.id)&&dr){dr.man.every=1;const n=+$('#ev-n').value.replace(/\D/g,'')||0;dr.i.every=n?($('#ev-u').value+Math.min(n,999)):'';if(asks()&&n)soon1();if($('#f-date'))$('#f-date').value=dr.i.date;live2()}
- else if(t.id==='f-date'&&dr){dr.man.date=1;dr.guess=false;dr.i.date=v;const s=$('#f-len');if(s){const n=lenAt(dr.i);s.classList.toggle('unset',n<0);s.style.setProperty('--at',Math.max(0,n));[...s.children].forEach((b,m)=>b.setAttribute('aria-pressed',m===n))}live2()}
+ else if(t.id==='f-date'&&dr){dr.man.date=1;dr.guess=false;dr.tl=0;dr.i.date=v;segAt($('#f-tlen'),tlAt(dr.i));const s=$('#f-len');if(s){const n=lenAt(dr.i);s.classList.toggle('unset',n<0);s.style.setProperty('--at',Math.max(0,n));[...s.children].forEach((b,m)=>b.setAttribute('aria-pressed',m===n))}live2()}
  else if(t.id.startsWith('f-')&&dr){const k=t.id.slice(2);dr.man[k]=1;dr.i[k]=k==='amt'?v.replace(',','.').replace(/[^\d.]/g,''):v;if(k==='place'||k==='title')dr.i.at='';if(/^(place|title|url)$/.test(k))lookUp();live2()}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset?.p)return;const[p,v]=quiet(t);setc(p,v);applyCfg();if(p.startsWith('lead.')&&dr?.mode==='view'){const y=$('.sheet').scrollTop;sheet();$('.sheet').scrollTop=y;redraw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&dr&&e.target.matches('input')&&dlg.contains(e.target)&&!$('#save')?.disabled){e.preventDefault();A[dr.cat!=null?'catsave':'save']()}if(e.key==='Escape'&&page&&!dlg.open&&!ctx.open)pop()});

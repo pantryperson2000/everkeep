@@ -50,7 +50,7 @@ const ago=ms=>{const n=Math.round((Date.now()-ms)/864e5);return n<1?'today':n<2?
 /* state */
 const T0=Date.now(), s=(id,kind,title,day,o={})=>({id:'eg-'+id,kind,title,date:day==null?'':iso(plus(day)),created:T0-(o.age??30)*864e5,...o});
 let samples=[
-s(1,'sub','Photo editor free trial',1,{amt:12.99,every:'month',note:'Charges start when the trial ends.'}),s(2,'plan','Dinner with Maya',2,{time:'19:00'}),s(3,'bill','Electricity',4,{amt:84.2,every:'month'}),s(4,'sub','Netflix',6,{amt:15.99,every:'month'}),
+s(1,'sub','Photo editor free trial',1,{amt:12.99,every:'month',note:'Charges start when the trial ends.'}),s(2,'plan','Dinner with Maya',2,{time:'19:00'}),s(3,'bill','Electricity',4,{amt:84.2,every:'month',vary:true}),s(4,'sub','Netflix',6,{amt:15.99,every:'month'}),
 s(5,'sub','Gym',9,{amt:34,every:'month'}),s(6,'sub','Spotify',11,{amt:11.99,every:'month'}),s(7,'oth','Change water filter',13,{every:'half'}),s(8,'sub','Cloud storage',18,{amt:2.99,every:'month'}),s(9,'war','Laptop warranty',24,{amt:1149,note:'Get the hinge checked while it is still covered.'}),
 s(10,'plan','Beach weekend',38),s(11,'doc','Passport',171,{note:'Renewals can take a couple of months.'}),s(12,'war','Washing machine warranty',410,{amt:620}),
 s(20,'video','15-minute garlic noodles',null,{url:'https://www.youtube.com/watch?v=OSE-lrQEcHQ',age:63}),s(21,'place','National Tile Museum, Lisbon',null,{place:'Lisbon, Portugal',age:20}),s(22,'recipe','Sunday lemon chicken',null,{age:9,note:'Double the garlic, 50 minutes at 200°C.'}),s(23,'product','Arc floor lamp',null,{amt:129,age:15}),
@@ -61,13 +61,17 @@ const LS='everkeep.v1', keep=()=>{try{localStorage.setItem(LS,JSON.stringify({ow
 let LOCAL=false,full=0;
 try{const c=JSON.parse(localStorage.getItem(LS)||'{}');own=c.own||[];cfg=c.cfg||{};out=c.out||{};uid=c.uid||''}catch{}
 /* a subscription renews by itself, so a payment date that has passed moves on to the next one */
-const rolled=i=>i.kind==='sub'&&i.every&&i.date&&!i.done&&i.date<iso(now())?{...i,date:next(i,now()),dom:i.dom||D(i.date).getDate(),paid:1}:i;
+const auto=i=>i.kind==='bill'&&!!i.auto, vary=i=>i.kind==='bill'&&!!i.vary;
+/* so does a bill on autopay; one that is only paid once is finished */
+const rolled=i=>(i.kind==='sub'&&i.every||auto(i))&&i.date&&!i.done&&i.date<iso(now())?i.every?{...i,date:next(i,now()),dom:i.dom||D(i.date).getDate(),paid:1}:{...i,done:true}:i;
 const known=i=>rolled(K[i.kind]?i:{...i,kind:i.date||i.amt?'oth':'note'}), all=()=>(cfg.hide?own:[...own,...samples]).map(known);
 const money=(n,r)=>new Intl.NumberFormat('en-US',{style:'currency',currency:cfg.cur||'USD',minimumFractionDigits:r||n%1===0?0:2,maximumFractionDigits:r?0:2}).format(n);
+/* a price as you would say it: an amount that changes is only "about" */
+const cost=(i,c)=>vary(i)?(c?'About ':'about ')+money(i.amt,i.amt>=10):money(i.amt);
 const mon=i=>i.amt&&i.every?i.amt/MO[i.every]:0;
 const tr=()=>all().filter(i=>K[i.kind]?.g==='track'), sv=()=>all().filter(i=>K[i.kind]?.g==='save').sort((a,b)=>b.created-a.created);
 const live=()=>tr().filter(i=>!i.done).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||a.title.localeCompare(b.title));
-const soon=()=>live().filter(i=>i.date&&left(i)<=getc('lead.'+i.kind,7)&&i.seen!==i.date&&!(i.snooze>iso(now())));
+const soon=()=>live().filter(i=>i.date&&!auto(i)&&left(i)<=getc('lead.'+i.kind,7)&&i.seen!==i.date&&!(i.snooze>iso(now())));
 
 /* storing: one private document per item, sent one at a time */
 let busy=false;
