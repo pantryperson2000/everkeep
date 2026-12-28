@@ -2,7 +2,7 @@
 const IPH=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 const linkIn=s=>(String(s||'').match(/https?:\/\/[^\s<>"']+/i)||[''])[0].replace(/[.,;:!)\]>]+$/,'');
 /* open the add card already filled in. nothing is saved until you tap the check */
-function bringIn(t){t=(linkIn(t)||String(t||'')).trim().slice(0,2000);if(!t)return false;const go1=()=>{if(dlg.open){shut();return setTimeout(go1,500)}A.add({dataset:{}});dr.ctx='save';dr.raw=t;const r=$('#raw');if(r){r.value=t;r.blur()}typed()};
+function bringIn(t){t=(linkIn(t)||String(t||'')).trim().slice(0,2000);if(!t)return false;const go1=()=>{if(dlg.open){shut();return setTimeout(go1,500)}A.add({dataset:{}});dr.ctx='save';dr.raw=t;const r=$('#raw');if(r){r.value=t;r.blur()}typed();linkOut()};
  const wait=()=>document.getElementById('intro')?setTimeout(wait,120):(tab==='save'&&!page?go1():(go('save'),setTimeout(go1,calm()?60:520)));wait();return true}
 function arrive(){const p=new URLSearchParams(location.search),h=location.hash.match(/^#add=(.*)$/);let t='';if(h){try{t=decodeURIComponent(h[1])}catch{t=h[1]}}else t=[p.get('add'),p.get('url'),p.get('text'),p.get('title')].filter(Boolean).find(linkIn)||p.get('add')||p.get('text')||'';
  if(!t&&!h)return;history.replaceState(null,'',location.pathname+(h?'#save':location.hash));bringIn(t)}

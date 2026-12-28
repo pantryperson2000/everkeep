@@ -64,7 +64,7 @@ async turn(b,{p,to}){const u=URL.createObjectURL(b);try{const m=new Image;m.src=
 show(u){const v=this.m.get(u);if(!v?.d)return;document.querySelectorAll('.cv').forEach(e=>{if(e.dataset.cv!==u||e.querySelector('img'))return;e.innerHTML=IMG(v.d);const p=e.closest('.pin .pic');if(p&&v.tall)p.style.aspectRatio='3/4';if(v.from){const s=e.closest('.pin')?.querySelector('small');if(s&&v.city)s.textContent+=', photo of '+v.from;const c=e.closest('.h2s')?.querySelector('.cred');if(c)c.innerHTML=credit(v)}if(!calm())e.firstChild.animate([{opacity:0,transform:'scale(1.12)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'})})},
 orb(){if(tab==='save'&&!page&&HERO.el?.isConnected)HERO.set('save',heroItems('save'))},
 /* the real title, unless you typed your own */
-name(u,t){if(!t)return;if(dlg.open&&dr?.mode==='new'&&dr.i.url===u&&!dr.man.title&&bare(dr.raw)){typed();return}
+name(u,t){if(!t)return;if(dlg.open&&dr?.mode==='new'&&dr.i.url===u&&!dr.man.title&&(bare(dr.raw)||dr.raw===(dr.auto||''))){isLink(dr.raw)?typed():autoName();return}
  const l=own.filter(i=>i.url===u&&/^(YouTube|TikTok) video$/.test(i.title));l.forEach(i=>put({...i,title:t}));if(l.length&&!dlg.open&&!hand)redraw()}};
 const bare=s=>/^\S+$/.test((s||'').trim());
 const ASK=(u,v)=>{const e=encodeURIComponent(/^\w+:/.test(u)?u:'https://'+u);return v.n==='YouTube'?`https://www.youtube.com/oembed?format=json&url=${e}`:v.n==='TikTok'?`https://www.tiktok.com/oembed?url=${e}`:v.n==='Vimeo'?`https://vimeo.com/api/oembed.json?width=640&url=${e}`:v.n==='Dailymotion'?`https://api.dailymotion.com/video/${v.src.split('=').pop()}?fields=title,thumbnail_720_url`:''};
@@ -109,4 +109,4 @@ const credit=v=>v?.mly?`<a href="https://www.mapillary.com/app/?pKey=${esc(v.mly
 const placePic=i=>i.kind==='place'&&!mine(i)?PICS.m.get(picKey(i)):null;
 const picOf=i=>mine(i)||PICS.m.get(picKey(i))?.d||'', IMG=d=>`<img src="${esc(d)}" alt="" draggable="false">`;
 const tallOf=i=>!mine(i)&&!!PICS.m.get(picKey(i))?.d&&!!PICS.m.get(picKey(i)).tall;
-const cover=i=>{const p=picOf(i);return`<i class="cv${i.kind==='video'?' pl':''}" data-cv="${esc(picKey(i))}">${p?IMG(p):PICS.waits(picKey(i))?LD:art(i)}</i>`};
+const cover=i=>{const p=picOf(i);if(i.kind==='note'&&!p)return padS(i);return`<i class="cv${i.kind==='video'?' pl':''}" data-cv="${esc(picKey(i))}">${p?IMG(p):PICS.waits(picKey(i))?LD:art(i)}</i>`};
