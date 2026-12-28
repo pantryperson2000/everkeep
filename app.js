@@ -220,7 +220,9 @@ dlg.addEventListener('focusin',e=>{clearTimeout(kbT);if(PHONE.matches&&typing())
 dlg.addEventListener('focusout',()=>{clearTimeout(kbT);kbT=setTimeout(()=>{if(!typing())lift(false)},160)});
 dlg.addEventListener('close',()=>dlg.classList.remove('up'));
 const kbMove=e=>{if(!typing()){if(!dlg.classList.contains('up'))tall=innerHeight}else if(PHONE.matches){glide(room);if(e.type!=='scroll')inView()}};addEventListener('resize',kbMove);window.visualViewport?.addEventListener('resize',kbMove);window.visualViewport?.addEventListener('scroll',kbMove);
-function grow(fn){const s=$('.sheet'),a=s.offsetHeight;fn();const b=s.offsetHeight;if(Math.abs(a-b)>2&&!s.classList.contains('m')&&!calm())s.animate([{height:a+'px'},{height:b+'px'}],SP.sheet)}
+/* the card slides to its new size, even when an option is tapped while the card is still arriving: the poured glass follows
+   the card's real edge, and a card that grew out of a row is simply finished first */
+function grow(fn){const s=$('.sheet'),a=s.offsetHeight;if(s.classList.contains('m')&&!(POUR.dir>0)){$('.blob')?.remove();s.classList.remove('m')}fn();const b=s.offsetHeight;if(Math.abs(a-b)>2&&!calm())s.animate([{height:a+'px'},{height:b+'px'}],SP.sheet)}
 const fitRaw=()=>{const r=$('#raw');if(r){r.style.height='auto';if(r.scrollHeight)r.style.height=r.scrollHeight+'px'}};
 function live2(form){const i=dr.i,has=has1(),kc1=$('#kc'),was=$('#kc [aria-pressed=true]')?.dataset.k,vis=$('#rest').style.display!=='none',pv=$('#pre'),pw=!pv.hidden,ask=asks();
  grow(()=>{$('#rest').style.display=has?'grid':'none';const nb=$('#nm'),nn=has&&i.kind!=='note',nw=nb?.hidden&&nn;if(nb)nb.hidden=!nn&&(nb.hidden||i.kind==='note');if(nw&&!calm())move(nb,[{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],SP.soft);pv.innerHTML=prev(i);pv.hidden=!showPre(i);$('#guess').innerHTML=guess(i);$('#save').disabled=!ready(i);nameIc();$('.grab h2').textContent=headL();if(!form&&$('#hint'))$('#hint').textContent=hint(i);
