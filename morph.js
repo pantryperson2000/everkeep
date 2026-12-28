@@ -40,7 +40,7 @@ init(){try{const c=this.c=document.createElement('canvas');c.className='pour';co
 /* only when the live orb is really there to pour from */
 can(){const H=HERO,r=H.el.isConnected&&H.w&&H.el.getBoundingClientRect();return!!(this.gl&&H.gl&&!calm()&&!page&&r&&r.top+H.cy>-H.r*.5&&r.top+H.cy<innerHeight+H.r*.5&&r.left>-40&&r.left<40)},
 orb(){const b=HERO.el.getBoundingClientRect();return{ox:b.left,oy:b.top,x:b.left+HERO.ox,y:b.top+HERO.oy,r:HERO.or}},
-start(dir,sheet,done){this.sheet=sheet;this.done=done;this.fresh=!this.dir;this.dir=dir;const d=this.d=Math.min(2,devicePixelRatio||1);
+start(dir,sheet,done){this.unland();this.sheet=sheet;this.done=done;this.fresh=!this.dir;this.dir=dir;const d=this.d=Math.min(2,devicePixelRatio||1);
  if(this.fresh){const c=this.c;c.width=Math.round(innerWidth*d);c.height=Math.round(innerHeight*d);this.s=dir>0?{p:0,w:0,h:0,m:0}:{p:1,w:1,h:1,m:1};this.v={p:0,w:0,h:0};dlg.insertBefore(c,sheet);
   const i=this.ico=document.createElement('div');i.className='pico';i.innerHTML=ic('M12 4.5v15M4.5 12h15');dlg.append(i)}
  const bg=(getComputedStyle(document.documentElement).getPropertyValue('--sheet')||'').trim(),t=document.createElement('i');t.style.color=bg;dlg.append(t);const m=getComputedStyle(t).color.match(/[\d.]+/g).map(Number);t.remove();this.bg=[m[0]/255,m[1]/255,m[2]/255,m[3]??1];
@@ -52,18 +52,31 @@ frame(now){const dt=clamp((now-this.last)/1000,0,.034),s=this.s,v=this.v,to=this
  s.m=clamp(to?Math.max(s.m,(age-.13)/.34):Math.min(s.m,1-(age-.02)/.26),0,1);
  const sh=this.sheet.getBoundingClientRect(),q=this.orb(),e=clamp((s.p+s.w+s.h)/3,0,1),cx=lerp(q.x,sh.left+sh.width/2,s.p),cy=lerp(q.y,sh.top+sh.height/2,s.p),
   speed=clamp(Math.abs(v.p)*.035,0,.22)*(1-Math.abs(2*e-1)*.4),hx=Math.max(8,lerp(q.r,sh.width/2,s.w)*(1-speed*.55*(1-s.w))),hy=Math.max(8,lerp(q.r,sh.height/2,s.h)*(1+speed*(1-s.h*.6))),rad=Math.min(hx,hy,lerp(q.r,36,clamp(e,0,1)**1.4+0)*(1+.5*Math.sin(Math.PI*e)));
+ if(this.fin)return this.settle(now,sh,q,cx,cy,hx,hy,rad,e);
  this.draw(q,cx,cy,hx,hy,rad,e,s.m);
  this.sheet.style.clipPath=`inset(${cy-hy-sh.top}px ${sh.right-cx-hx}px ${sh.bottom-cy-hy}px ${cx-hx-sh.left}px round ${rad}px)`;
  /* the plus rides along and turns into the X */
  const xr=this.xb?.getBoundingClientRect(),k=clamp(to?s.p:s.p,-.2,1.15),I=this.ico;if(xr){const X=lerp(q.x,xr.left+xr.width/2,k),Y=lerp(q.y,xr.top+xr.height/2,k),z=lerp(44*(HERO.isz??1),24,clamp(k,0,1));I.style.transform=`translate(${X-22}px,${Y-22}px) rotate(${k*135}deg) scale(${z/44})`;I.style.setProperty('--ink2',s.m);I.style.opacity=1}
  const T=Math.abs(to-s.p)+Math.abs(to-s.w)+Math.abs(to-s.h)<(to?.012:.03)&&Math.abs(v.p)+Math.abs(v.w)+Math.abs(v.h)<(to?.1:.5)&&(to?s.m>=1:s.m<=0);
- if(T||age>1.3||!to&&!this.can()){this.stop();return}
+ if(to&&(T||age>1.3))this.land0(now,sh);else if(T||age>1.3||!to&&!this.can()){this.stop();return}
  this.raf=requestAnimationFrame(t=>this.frame(t))},
 draw(q,cx,cy,hx,hy,rad,e,m){const g=this.gl,H=HERO,u=this.u,d=this.d;if(!g)return;const c=this.c,P=H.now||{};g.viewport(0,0,c.width,c.height);[H.cb,H.cf].forEach((s,i)=>{g.activeTexture(g.TEXTURE0+i);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s)});
  const dark=isDark(),h=hue(H.mode).slice(1).map(rgb),f=1-e;g.uniform2f(u.V,innerWidth,innerHeight);g.uniform2f(u.R,H.w,H.h);g.uniform2f(u.O,q.ox,q.oy);g.uniform1f(u.d,d);g.uniform2f(u.c,cx,cy);g.uniform1f(u.r,q.r);g.uniform2f(u.H,hx,hy);g.uniform1f(u.rad,rad);
  g.uniform2f(u.hc,cx,cy);g.uniform2f(u.B,Math.max(hx,1),Math.max(hy,1));g.uniform2f(u.sq,1+(P.st||0)*f,1-(P.st||0)*.7*f);g.uniform1f(u.ang,P.ang||0);g.uniform1f(u.wob,H.wob*f*f);g.uniform1f(u.T,H.t);g.uniform1f(u.pr,H.pr*f);g.uniform1f(u.dk,+dark);g.uniform1f(u.op,isClear(H.mode)?.25:1);
  g.uniform2f(u.l,...(P.l||[H.lx,H.ly]));g.uniform2f(u.tp,H.px,H.py);g.uniform1f(u.e,e);g.uniform1f(u.m,m);g.uniform4f(u.bg,...this.bg);g.uniform3fv(u.h1,h[0]);g.uniform3fv(u.h2,h[1]);g.uniform3fv(u.h3,h[2]);g.drawArrays(g.TRIANGLES,0,3)},
-stop(cut){cancelAnimationFrame(this.raf);if(!this.dir)return;const dir=this.dir,x=this.xb;this.dir=0;if(x)x.style.visibility='';this.sheet.style.clipPath='';this.c.remove();this.ico?.remove();if(dir<0||cut){HERO.poured=false;HERO.el.classList.remove('poured');HERO.land();}
+/* the pour itself is over here. what it drew is a hair off the real card: its edge, its shadow, the X and its circle.
+   so instead of swapping one for the other in a single frame, the last bit is blended into the real thing */
+land0(now,sh){const S=this.sheet,x=this.xb;this.fin=now;const h=this.shd=document.createElement('div');h.className='pshd';S.classList.remove('m');const cs=getComputedStyle(S);h.style.boxShadow=cs.boxShadow;h.style.borderRadius=cs.borderRadius;S.classList.add('m');h.style.opacity=0;dlg.insertBefore(h,this.c);S.classList.add('landing');
+ const g=x?.querySelector('svg');if(g){const c=getComputedStyle(g),w=parseFloat(c.width)||24;this.xz=w*12*Math.SQRT2/15;this.xs=(parseFloat(c.strokeWidth)||2)*15/(12*Math.SQRT2);g.style.visibility='hidden';x.style.opacity=0;x.style.visibility=''}},
+settle(now,sh,q,cx,cy,hx,hy,rad,e){const k=clamp((now-this.fin)/260,0,1),z=k*k*(3-2*k),L=(a,b)=>lerp(a,b,z),h=this.shd;if(k>=1){this.stop();return}
+ cx=L(cx,sh.left+sh.width/2);cy=L(cy,sh.top+sh.height/2);hx=L(hx,sh.width/2);hy=L(hy,sh.height/2);rad=L(rad,36);this.draw(q,cx,cy,hx,hy,rad,e,1);this.c.style.opacity=1-z;
+ h.style.transform=`translate(${sh.left}px,${sh.top}px)`;h.style.width=sh.width+'px';h.style.height=sh.height+'px';h.style.opacity=z;
+ this.sheet.style.clipPath=`inset(${cy-hy-sh.top}px ${sh.right-cx-hx}px ${sh.bottom-cy-hy}px ${cx-hx-sh.left}px round ${rad}px)`;
+ const x=this.xb,xr=x?.getBoundingClientRect(),I=this.ico,s=this.s;if(xr){const p=clamp(s.p,-.2,1.15),X=L(lerp(q.x,xr.left+xr.width/2,p),xr.left+xr.width/2),Y=L(lerp(q.y,xr.top+xr.height/2,p),xr.top+xr.height/2),w=L(lerp(44*(HERO.isz??1),24,clamp(p,0,1)),this.xz||24);
+  I.style.transform=`translate(${X-22}px,${Y-22}px) rotate(${L(p*135,135)}deg) scale(${w/44})`;I.style.filter=`drop-shadow(0 1px 5px rgb(0 0 0/${.18*(1-z)}))`;I.firstElementChild.style.strokeWidth=L(2.1,this.xs||2.1);x.style.opacity=z}
+ this.raf=requestAnimationFrame(t=>this.frame(t))},
+unland(){if(!this.fin)return;this.fin=0;this.shd?.remove();this.shd=null;this.sheet.classList.remove('landing');this.c.style.opacity='';const x=this.xb,g=x?.querySelector('svg');if(x)x.style.opacity='';if(g)g.style.visibility='';if(this.ico){this.ico.style.filter='';this.ico.firstElementChild.style.strokeWidth=''}},
+stop(cut){cancelAnimationFrame(this.raf);this.unland();if(!this.dir)return;const dir=this.dir,x=this.xb;this.dir=0;if(x)x.style.visibility='';this.sheet.style.clipPath='';this.c.remove();this.ico?.remove();if(dir<0||cut){HERO.poured=false;HERO.el.classList.remove('poured');HERO.land();}
  const f=this.done;this.done=null;f?.()},
 /* the card went away some other way: put the orb back */
 home(){if(this.dir)this.stop(true);else if(HERO.poured){HERO.poured=false;HERO.el.classList.remove('poured');HERO.land(true)}}};

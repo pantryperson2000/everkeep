@@ -490,3 +490,6 @@ button.bub{position:relative;transition:scale .45s var(--spring)}button.bub.dn{s
 @keyframes ld{from{background-position:100% 0}to{background-position:-50% 0}}@keyframes ldr{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.ld,.ld span::before{animation-duration:4s}}
 .spots:empty{display:none}.h2s:has(.spots [data-a=spot]):not(:has(.cv img)) .pic{display:none}.spots{margin-top:14px}.h2s .spots p{margin-inline:16px}
+
+/* the last blend from the poured glass into the real card */
+.pshd{position:absolute;left:0;top:0;pointer-events:none}.sheet.m.landing{background:var(--sheet)}

@@ -183,12 +183,19 @@ function room(){const v=window.visualViewport,H=dlg.clientHeight||innerHeight,z=
  if(cov>120){heard=true;gap=Math.max(0,H-v.height-v.offsetTop);off=v.offsetTop;if(Math.abs(cov-kbSeen)>2){kbSeen=Math.round(cov);try{localStorage.setItem('everkeep.kb',kbSeen)}catch{}}}
  else if(tall-H>120)gap=0;else if(heard&&performance.now()-upAt>900)gap=0;else gap=Math.min(kbSeen||H*.46,H*.62);
  dlg.style.setProperty('--gap',Math.round(gap)+'px');dlg.style.setProperty('--off',Math.round(off)+'px')}
-/* the card slides whenever its place changes: up as one piece, and back down to its own size */
-function glide(fn){const s=$('.sheet');if(!s)return fn();const a=s.getBoundingClientRect();fn();s.getAnimations().forEach(x=>x.id==='glide'&&x.cancel());const b=s.getBoundingClientRect(),d=a.top-b.top,H=dlg.clientHeight;if(calm()||s.classList.contains('m')||Math.abs(d)<=1)return;
+/* the card slides whenever its place changes: up as one piece, and back down to its own size.
+   when the phone itself pushed the page up, the card only cancels that out, with no slide of its own */
+const offNow=()=>parseFloat(dlg.style.getPropertyValue('--off'))||0;
+function glide(fn){const s=$('.sheet');if(!s)return fn();const a=s.getBoundingClientRect(),o=dlg.classList.contains('up')?offNow():0;fn();const push=(dlg.classList.contains('up')?offNow():0)-o;s.getAnimations().forEach(x=>x.id==='glide'&&x.cancel());const b=s.getBoundingClientRect(),d=a.top-b.top+push,H=dlg.clientHeight;if(calm()||s.classList.contains('m')||Math.abs(d)<=1)return;
  s.animate(d>0?[{transform:`translateY(${d}px)`},{transform:'none'}]:[{height:a.height+'px',bottom:H-a.bottom+'px'},{height:b.height+'px',bottom:H-b.bottom+'px'}],d>0?SP.soft:SP.sheet).id='glide'}
 function lift(on){const s=$('.sheet');if(!s||shutting)return;if(dlg.classList.contains('up')===on){if(on)glide(room);return}if(on){upAt=performance.now();sy1=scrollY;setTimeout(()=>{if(typing())glide(room)},950)}else if(Math.abs(scrollY-sy1)>1)scrollTo(0,sy1);glide(()=>{if(on)room();dlg.classList.toggle('up',on)})}
 let ivT;const inView=()=>{const s=$('.sheet'),e=document.activeElement;if(!typing()||!s)return;const a=s.getBoundingClientRect(),b=(e.closest('.row')||e).getBoundingClientRect(),t=a.top+66,end=a.bottom-(dlg.classList.contains('up')?parseFloat(dlg.style.getPropertyValue('--gap'))||0:0)-14;if(b.top<t||b.bottom>end)s.scrollTop+=b.height>end-t?b.top-t:b.top<t?b.top-t:b.bottom-end};
-dlg.addEventListener('focusin',()=>{clearTimeout(kbT);if(PHONE.matches&&typing()){lift(true);inView();setTimeout(inView,350);clearTimeout(ivT);ivT=setTimeout(inView,750)}});
+/* an iPhone pushes the whole page up to show a box that is low on the screen, even though the card is about to bring it up.
+   for one frame the box stands at the top, so the phone sees nothing to push */
+const park=t=>{if(t.dataset.pk)return;t.dataset.pk=1;t.style.transform='translateY(-2000px)';requestAnimationFrame(()=>{t.style.transform='';delete t.dataset.pk})};
+let tp0=null;dlg.addEventListener('touchstart',e=>{const t=e.touches[0];tp0=e.touches.length===1?[t.clientX,t.clientY,performance.now()]:null},{passive:true});
+dlg.addEventListener('touchend',e=>{const t=e.target.closest?.(TYPES),c=e.changedTouches[0];if(!t||!PHONE.matches||!tp0||!e.cancelable||t===document.activeElement||Math.hypot(c.clientX-tp0[0],c.clientY-tp0[1])>8||performance.now()-tp0[2]>450)return;e.preventDefault();park(t);t.focus({preventScroll:true})},{passive:false});
+dlg.addEventListener('focusin',e=>{clearTimeout(kbT);if(PHONE.matches&&typing()){park(e.target);lift(true);requestAnimationFrame(inView);setTimeout(inView,350);clearTimeout(ivT);ivT=setTimeout(inView,750)}});
 dlg.addEventListener('focusout',()=>{clearTimeout(kbT);kbT=setTimeout(()=>{if(!typing())lift(false)},160)});
 dlg.addEventListener('close',()=>dlg.classList.remove('up'));
 const kbMove=e=>{if(!typing()){if(!dlg.classList.contains('up'))tall=innerHeight}else if(PHONE.matches){glide(room);if(e.type!=='scroll')inView()}};addEventListener('resize',kbMove);window.visualViewport?.addEventListener('resize',kbMove);window.visualViewport?.addEventListener('scroll',kbMove);
