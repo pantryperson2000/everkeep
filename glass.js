@@ -1,7 +1,7 @@
 /* springs, the glass tab bar and the glass orb */
 const RM=matchMedia('(prefers-reduced-motion:reduce)'), calm=()=>RM.matches||cfg.mot==='off', clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 /* a tap you can feel: vibration on Android, the system switch tick on iPhone where the browser gives one */
-const buzz=n=>{if(cfg.hap===false)return;try{if(navigator.vibrate)navigator.vibrate(n);else if(/iP(hone|ad)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints){const l=document.createElement('label');l.style.display='none';l.innerHTML='<input type="checkbox" switch>';document.head.append(l);l.click();l.remove()}}catch{}};
+const buzz=n=>{if(cfg.hap===false)return;try{if(navigator.vibrate)navigator.vibrate(n);else if(/iP(hone|ad)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints){let l=buzz.l;if(!l){l=buzz.l=document.createElement('label');l.style.display='none';l.innerHTML='<input type="checkbox" switch>';document.head.append(l)}l.click()}}catch{}};
 /* light or dark: the person's choice first, then the viewer's theme, then the phone's */
 const DM=matchMedia('(prefers-color-scheme:dark)'), isDark=()=>{const v=/^(light|dark)$/.test(cfg.look)?cfg.look:document.documentElement.dataset.theme;return v?v==='dark':DM.matches};
 const LIN=CSS.supports('transition-timing-function','linear(0,1)');
