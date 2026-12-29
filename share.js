@@ -2,12 +2,12 @@
 const IPH=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 const linkIn=s=>(String(s||'').match(/https?:\/\/[^\s<>"']+/i)||[''])[0].replace(/[.,;:!)\]>]+$/,'');
 /* open the add card already filled in. nothing is saved until you tap the check */
-function bringIn(t){t=(linkIn(t)||String(t||'')).trim().slice(0,2000);if(!t)return false;const go1=()=>{if(dlg.open){shut();return setTimeout(go1,500)}A.add({dataset:{}});dr.ctx='save';dr.raw=t;const r=$('#raw');if(r){r.value=t;r.blur()}typed();linkOut()};
+function bringIn(t){t=(linkIn(t)||String(t||'')).trim().slice(0,2000);if(!t)return false;const go1=()=>{if(dlg.open){shut();return setTimeout(go1,500)}A.add({dataset:{}});dr.ctx='save';dr.raw=t;const r=$('#raw');if(r){r.value=t;r.blur()}typed();linkOut();const u=$('#f-url');if(u?.value&&!calm()){u.closest('.urlb').classList.add('pouring');dr.pz=performance.now()+9e3;setTimeout(()=>{const n=$('#f-url');if(n)spell(n)},460)}};
  const wait=()=>document.getElementById('intro')?setTimeout(wait,120):(tab==='save'&&!page?go1():(go('save'),setTimeout(go1,calm()?60:520)));wait();return true}
 function arrive(){const p=new URLSearchParams(location.search),h=location.hash.match(/^#add=(.*)$/);let t='';if(h){try{t=decodeURIComponent(h[1])}catch{t=h[1]}}else t=[p.get('add'),p.get('url'),p.get('text'),p.get('title')].filter(Boolean).find(linkIn)||p.get('add')||p.get('text')||'';
  if(!t&&!h)return;history.replaceState(null,'',location.pathname+(h?'#save':location.hash));bringIn(t)}
 addEventListener('load',()=>setTimeout(arrive,0));addEventListener('hashchange',()=>{if(/^#add=/.test(location.hash))arrive()});
-A.paste=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{A.add({dataset:{}});return}if(!t.trim())return toast('Nothing copied yet. Copy a link first.');bringIn(t)};
+A.paste=async e=>{let t='';e?.classList?.add('wait');try{t=await navigator.clipboard.readText()}catch{e?.classList?.remove('wait');A.add({dataset:{}});return}e?.classList?.remove('wait');if(!t.trim())return toast('Nothing copied yet. Copy a link first.');bringIn(t)};
 const save0=V.save;V.save=()=>save0().replace('<div id="slot"></div>',`<div id="slot"></div>${navigator.clipboard?.readText?`<div class="pasteR r"><button class="chip pasteB" data-a="paste">${ic(GLY.link||'M9 4h6v3H9zM8 5.500H6v15h12v-15h-2')}Paste a Link</button></div>`:''}`);
 /* how to set it up */
 const DEEP='webapp://'+location.host+location.pathname.replace(/index\.html$/,'');

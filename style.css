@@ -403,7 +403,7 @@ html:not([data-ai]) .ai-only,html:not([data-dl]) .dl-only,[data-dl] .no-dl{displ
 /* typing on a phone: the card slides up to the top and runs down behind the keyboard, so all of it can be scrolled */
 .up .sheet{top:auto;bottom:0;height:calc(100% - var(--off,0px) - var(--st,0px) - 10px);max-height:none;translate:0 0;align-content:start;padding-bottom:calc(var(--gap,46vh) + 24px);border-radius:36px 36px 0 0}
 /* the orb pouring into the card */
-.pour{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.spell{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pico{position:absolute;left:0;top:0;width:44px;height:44px;z-index:5;pointer-events:none;color:color-mix(in srgb,var(--ink) calc(var(--ink2,0)*100%),#fff);filter:drop-shadow(0 1px 5px #0000002e)}
 .pico .ic{width:44px;height:44px;stroke-width:2.1}
 .hero.poured .orb{opacity:0}.hero.poured .cap{opacity:0}.hero .cap{transition:opacity .3s}
@@ -530,10 +530,10 @@ button.bub{position:relative;transition:scale .45s var(--spring)}button.bub.dn{s
 .pn i[data-pf=hand]{font-family:"Everkeep Hand","Noteworthy",cursive;font-size:19px}.pn i[data-pf=type]{font-family:"American Typewriter","Courier New",monospace}
 .swa [aria-pressed=true] i{box-shadow:0 0 0 2px var(--sheet),0 0 0 4.5px var(--tint)}.swa .sk .stk{width:32px;height:32px;transition:scale .4s var(--spring)}.swa .sk[aria-pressed=true]{background:var(--fill)}.swa .sk[aria-pressed=true] .stk{scale:1.16}
 .npv{position:relative;display:block;width:100%;height:100%;container-type:size;background:var(--pa);color:var(--pi);font-style:normal;overflow:hidden}
-.npv b{position:absolute;inset:0;display:block;padding:8cqw 8cqw 0 9cqw;font:400 9.4cqw/12cqw "Everkeep Hand","Noteworthy",cursive;letter-spacing:0;text-align:start;overflow-wrap:anywhere}
-.npv[data-pf=neat] b{font-family:var(--font);font-size:7.6cqw}.npv[data-pf=type] b{font-family:"American Typewriter","Courier New",monospace;font-size:7.6cqw}
-.npv[data-pp=lined]::before{background:linear-gradient(#0000 calc(100% - 1px),var(--pl) 0) 0 7cqw/100% 12cqw}.npv[data-pp=grid]::before{background:linear-gradient(var(--pl) 1px,#0000 1px) 0 0/6cqw 6cqw,linear-gradient(90deg,var(--pl) 1px,#0000 1px) 0 0/6cqw 6cqw;opacity:.5}.npv[data-pp=dots]::before{background:radial-gradient(circle,var(--pl) .7cqw,#0000 .9cqw) 0 0/6cqw 6cqw}
-.npv b strong{display:block;font-weight:400;font-size:1.18em;color:inherit;margin:0;padding:0;line-height:12cqw}.npv[data-pf=neat] strong,.npv[data-pf=type] strong{font-weight:700;font-size:1em}.npv b span{white-space:pre-wrap;color:inherit;font:inherit}.npv .stk{float:right;width:19cqw;height:19cqw;rotate:9deg;margin:0 0 0 3cqw}
+.npv b{position:absolute;inset:0;display:block;padding:calc(8*var(--q,1cqw)) calc(8*var(--q,1cqw)) 0 calc(9*var(--q,1cqw));font:400 calc(9.4*var(--q,1cqw))/calc(12*var(--q,1cqw)) "Everkeep Hand","Noteworthy",cursive;letter-spacing:0;text-align:start;overflow-wrap:anywhere}
+.npv[data-pf=neat] b{font-family:var(--font);font-size:calc(7.6*var(--q,1cqw))}.npv[data-pf=type] b{font-family:"American Typewriter","Courier New",monospace;font-size:calc(7.6*var(--q,1cqw))}
+.npv[data-pp=lined]::before{background:linear-gradient(#0000 calc(100% - 1px),var(--pl) 0) 0 calc(7*var(--q,1cqw))/100% calc(12*var(--q,1cqw))}.npv[data-pp=grid]::before{background:linear-gradient(var(--pl) 1px,#0000 1px) 0 0/calc(6*var(--q,1cqw)) calc(6*var(--q,1cqw)),linear-gradient(90deg,var(--pl) 1px,#0000 1px) 0 0/calc(6*var(--q,1cqw)) calc(6*var(--q,1cqw));opacity:.5}.npv[data-pp=dots]::before{background:radial-gradient(circle,var(--pl) calc(.7*var(--q,1cqw)),#0000 calc(.9*var(--q,1cqw))) 0 0/calc(6*var(--q,1cqw)) calc(6*var(--q,1cqw))}
+.npv b strong{display:block;font-weight:400;font-size:1.18em;color:inherit;margin:0;padding:0;line-height:calc(12*var(--q,1cqw))}.npv[data-pf=neat] strong,.npv[data-pf=type] strong{font-weight:700;font-size:1em}.npv b span{white-space:pre-wrap;color:inherit;font:inherit}.npv .stk{float:right;width:calc(19*var(--q,1cqw));height:calc(19*var(--q,1cqw));rotate:9deg;margin:0 0 0 calc(3*var(--q,1cqw))}
 /* recipes */
 .form .row.tall{gap:2px;padding-block:12px 8px}.tall textarea{overflow:hidden;line-height:1.45!important}
 .ingr .row{grid-template-columns:26px minmax(0,1fr);gap:12px;width:100%;text-align:start}.ingr i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--dimmer);display:grid;place-items:center;color:#fff;transition:background .2s,box-shadow .2s}.ingr i .ic{width:17px;height:17px;stroke-width:3;opacity:0}.ingr [aria-checked=true] i{background:#248a3d;box-shadow:none}.ingr [aria-checked=true] .ic{opacity:1}.ingr [aria-checked=true] span{color:var(--soft);text-decoration:line-through}.ingr .row+.row.plain::before{inset-inline-start:54px}
@@ -547,11 +547,28 @@ button.pad{display:flex;flex-direction:column;align-items:stretch;justify-conten
 .face1{position:relative;display:block;overflow:hidden;border-radius:inherit}
 .paper::after{content:'';position:absolute;left:50%;top:9px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#0000004d}
 .paper .curl{width:21px;height:21px;border-radius:6px 0 20px 0}
-.paper .npv{border-radius:inherit}.paper .npv b{padding:15cqw 8cqw 0 9cqw;bottom:5cqw;overflow:hidden;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}
-.paper .npv[data-pp=lined]::before{background-position:0 14cqw}
+.paper .npv{border-radius:inherit}.paper .npv b{padding:calc(15*var(--q,1cqw)) calc(8*var(--q,1cqw)) 0 calc(9*var(--q,1cqw));bottom:calc(5*var(--q,1cqw));overflow:hidden;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}
+.paper .npv[data-pp=lined]::before{background-position:0 calc(14*var(--q,1cqw))}
 .pola .face1{padding:9px 9px 0;display:grid;grid-template-rows:minmax(0,1fr) auto}.pola .shot{display:block;overflow:hidden;border-radius:2px;margin-top:12px}.pola .shot img{display:block;width:100%;height:100%;object-fit:cover}.pola em{font:400 17px/1.15 "Everkeep Hand","Noteworthy",cursive;letter-spacing:0;color:var(--pi);padding:7px 14px 10px 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nail{position:absolute;left:50%;top:11px;width:19px;height:19px;margin:-9.500px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 7%,#ffffff8c 13%,#0000 30%),radial-gradient(circle at 42% 38%,var(--n1),var(--n2) 72%);box-shadow:inset 0 -2px 3px #00000038,2px 4px 4px #00000052,4px 8px 8px -2px #00000040;pointer-events:none}
 .off .nail{z-index:-1}.pin.nt{isolation:isolate}
 .wing{position:absolute;z-index:4;transform-origin:50% 0;pointer-events:none;will-change:transform}.wing>.pad{height:100%;margin:0}.wing>.paper{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:none}
 #ctx .lift:has(.nt){background:none;box-shadow:none;overflow:visible}
 #sheets{position:absolute;left:0;top:0;width:100%;z-index:2;overflow:hidden;pointer-events:none}#sheets canvas{position:absolute;left:0;top:0;display:block}.wall.gl .paper,.wall.gl .nail{opacity:0}
+
+/* one big note on Today, on a pin of its own */
+.solo{justify-content:center}.solo>div{max-width:430px}.solo .pin.nt{margin:22px 0 18px}.solo .npv{--q:.7cqw}.solo .paper .face1{max-height:none}.solo .pola em{font-size:26px}.solo1{text-align:center;margin:0}
+/* the button that pastes. it draws itself together while it waits, and turns into a cross once there is a link */
+.urlb{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-width:0}.urlb.nop:not(.full){grid-template-columns:minmax(0,1fr)}.urlb.nop:not(.full) .pst{display:none}
+.pst{position:relative;width:88px;height:34px;border-radius:17px;color:#fff;background:var(--tint);font-weight:600;font-size:.941rem;transition:width .5s var(--spring),background .3s,color .3s,transform .45s var(--spring)}
+.pst::before{content:"";position:absolute;inset:-6px 0}.pst::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#ffffff4d,#fff0 55%);transition:opacity .3s;pointer-events:none}
+.pst.dn{transform:scale(.88)}.pst i,.pst b{position:absolute;top:0;height:34px;display:grid;place-items:center;transition:opacity .22s,transform .5s var(--spring),left .5s var(--spring)}
+.pst i{width:34px}.pst .pi{left:6px}.pst b{left:37px;font-weight:600}.pst .px{left:0;opacity:0;transform:scale(.3) rotate(-120deg)}.pst svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.wait .pst,.full .pst{width:34px}.wait .pst b,.full .pst b{opacity:0;transform:translateX(-12px) scale(.6)}.wait .pst .pi,.full .pst .pi{left:0}
+.full .pst{color:var(--soft);background:var(--fill,#7878801f)}.full .pst::after{opacity:0}.full .pst .pi{opacity:0;transform:translateY(-14px) scale(.4)}.full .pst .px{opacity:1;transform:none}
+.wait .pst{animation:pbeat 1s ease-in-out infinite}.wait .pst .pl{stroke-dasharray:7;animation:pline 1s linear infinite}
+@keyframes pbeat{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tint) 55%,#0000)}70%,to{box-shadow:0 0 0 13px color-mix(in srgb,var(--tint) 0%,#0000)}}@keyframes pline{from{stroke-dashoffset:14}}
+.pst .pring{inset:0;width:auto;border-radius:50%;box-shadow:0 0 0 2px var(--tint);pointer-events:none;transition:none}
+.spell{position:absolute;left:0;top:50%;transform:translateY(-50%);pointer-events:none;z-index:2}.spell span{position:absolute;top:0;white-space:pre;will-change:transform,opacity}.pouring input{color:#0000!important;caret-color:#0000}
+@media(prefers-reduced-motion:reduce){.wait .pst,.wait .pst .pl{animation:none}.pst,.pst *{transition:none}}
+.box:has(.pouring,.wait){overflow:visible}.row:has(.pst:focus:not(:focus-visible)){outline:0!important;box-shadow:none!important}
