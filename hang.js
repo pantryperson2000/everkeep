@@ -12,64 +12,117 @@ function wallOf(l){const n=cols(),h=l.map(tallness);let lo=Math.max(...h),hi=h.r
  return`<div class="wall">${out.map(c=>`<div>${c.map(i=>pin(i).replace('class="pin','class="pin r')).join('')}</div>`).join('')}</div>`}
 for(const m of WQ)m.addEventListener('change',()=>{if(tab==='save')redraw()});
 
-const HANG={m:new Map,raf:0,last:0,sy:0,V:0,on:false,held:null,G:2900,HY:11,
-io:new IntersectionObserver(l=>{for(const e of l){const s=HANG.m.get(e.target.dataset.id);if(s)s.vis=e.isIntersecting}HANG.wake()},{rootMargin:'120px'}),
-mount(){this.io.disconnect();const els=tab==='save'?view.querySelectorAll('.nt'):[],back=!this.on;this.on=els.length>0;if(!this.on){this.held=null;return}
- if(back){this.sy=scrollY;this.V=0}
- for(const el of els){const id=el.dataset.id,h=hashOf(id);let s=this.m.get(id);const i=byId(id),fresh=!s&&i?.created&&Date.now()-i.created<6e3;
-  if(!s){s={id,sg:h&1?1:-1,a0:((h>>3)%100/100*2+1)*(h&1?1:-1)*Math.PI/180,ph:h%63/10,mode:'pin',x:0,y:0,vx:0,vy:0,a:0,w:0,b:0,bv:0,l:0,lt:0,vis:true,t:0};this.m.set(id,s);s.new=true}
-  if(s.el!==el&&s.mode==='held'){if(this.held===s)this.held=null;s.mode='home';s.t=0;s.lt=0}
-  s.el=el;s.paper=el.querySelector('.paper');s.nail=el.querySelector('.nail');s.W=s.paper.offsetWidth;s.H=s.paper.offsetHeight;s.I=(s.W*s.W+s.H*s.H)/12;s.r=s.H/2-this.HY;
-  if(s.new||back){s.mode='pin';s.a=s.a0;s.b=s.bv=s.l=s.lt=0;s.vx=s.vy=0;s.w=s.new||back?s.sg*(1.1+s.ph*.12):0;this.seat(s);if(fresh){s.mode='home';s.t=0;s.l=1;s.y-=150;s.x+=s.sg*26;s.a+=s.sg*.35}s.new=false}
-  if(calm()){s.a=s.a0;s.b=s.l=0;s.mode='pin';this.seat(s)}
-  s.paper.style.visibility=s.up?'hidden':'';this.put(s);this.io.observe(el)}
- this.wake()},
-/* where the paper hangs when its hole is on the pin */
-seat(s){s.x=-Math.sin(s.a)*s.r;s.y=Math.cos(s.a)*s.r},
-hole(s){return[s.x+Math.sin(s.a)*s.r,s.y-Math.cos(s.a)*s.r]},
-put(s){const[x,y]=this.hole(s),z=1+.055*s.l;s.paper.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) perspective(620px) rotate(${s.a.toFixed(4)}rad) rotateX(${Math.max(0,s.b).toFixed(3)}rad) scale(${z.toFixed(4)})`;const L=s.l.toFixed(2);if(L!==s.L){s.L=L;s.paper.style.setProperty('--l',L)}},
-wake(){if(this.raf||!this.on||calm())return;this.last=performance.now()-17;this.raf=requestAnimationFrame(t=>this.frame(t))},
-/* push on one point of the paper */
-push(s,rx,ry,fx,fy,dt){s.vx+=fx*dt;s.vy+=fy*dt;s.w+=(rx*fy-ry*fx)/s.I*dt},
-step(s,dt,Vn,t){const G=this.G,gx=-Math.sin(s.a0)*G,gy=Math.cos(s.a0)*G,sn=Math.sin(s.a),cs=Math.cos(s.a);s.vx+=gx*dt;s.vy+=gy*dt;
- const at=(lx,ly)=>{const rx=cs*lx-sn*ly,ry=sn*lx+cs*ly;return[rx,ry,s.x+rx,s.y+ry,s.vx-s.w*ry,s.vy+s.w*rx]};
- const tie=(lx,ly,tx,ty,k,c,tv=[0,0])=>{const[rx,ry,px,py,qx,qy]=at(lx,ly);this.push(s,rx,ry,(tx-px)*k-(qx-tv[0])*c,(ty-py)*k-(qy-tv[1])*c,dt)};
- if(s.mode==='pin'){tie(0,-s.r,-gx/6000,-gy/6000,6000,90);s.w+=s.sg*Math.sin(t*7.3+s.ph)*Vn*5*dt;s.w*=Math.exp(-1.45*dt)}
- if(s.mode==='held'){s.w+=(-42*s.a-5*s.w)*dt;s.vx*=Math.exp(-1.5*dt);s.vy*=Math.exp(-1.5*dt)}
- if(s.mode==='home'){tie(0,-s.r,-gx/170,-gy/170,170,15);s.w+=(-34*s.a-4*s.w)*dt}
- if(this.held===s&&s.f)s.mode==='pin'?tie(s.gx,s.gy,s.f[0],s.f[1],420,26):tie(s.gx,s.gy,s.f[0],s.f[1],2100,70);
- s.w=clamp(s.w,-26,26);s.x+=s.vx*dt;s.y+=s.vy*dt;s.a+=s.w*dt},
-frame(now){this.raf=0;if(!this.on)return;const dt=clamp((now-this.last)/1000,.007,.034);this.last=now;
- const y=scrollY,v=(y-this.sy)/dt;this.sy=y;const V0=this.V;this.V=lerp(this.V,Math.abs(v)>9e3?0:v,.35);if(Math.abs(this.V)<3)this.V=0;const T=x=>Math.tanh(x/1700),Vn=T(this.V),dV=Vn-T(V0),n=Math.ceil(dt*480),h=dt/n;let busy=this.V!==0||!!this.held;
- for(const s of this.m.values()){if(!s.el?.isConnected||s.up||dlg.open&&s!==this.held)continue;
-  if(s.mode==='pin'){s.w-=s.sg*dV*2.9*(.8+s.ph*.06);s.bv+=Math.abs(dV)*3.2}
-  if(this.held===s){const r=s.nail.getBoundingClientRect();s.f=[this.px-r.left-r.width/2,this.py-r.top-r.height/2]}
-  for(let k=0;k<n;k++)this.step(s,h,Vn,now/1000);
-  if(!Number.isFinite(s.x+s.y+s.a+s.w)){s.mode='pin';s.a=s.a0;s.w=s.vx=s.vy=0;this.seat(s)}
-  const tb=s.mode==='pin'?Math.abs(Vn)*.34:clamp(Math.abs(s.vy)/5200,0,.4);s.bv+=(150*(tb-s.b)-11*s.bv)*dt;s.b+=s.bv*dt;if(s.b<0){s.b=0;s.bv*=-.3}s.b=Math.min(s.b,.7);
-  s.l+=(s.lt-s.l)*(1-Math.exp(-dt*13));
-  if(this.held===s&&s.mode==='pin'){const c=Math.cos(s.a),q=Math.sin(s.a);if(Math.hypot(s.f[0]-s.x-c*s.gx+q*s.gy,s.f[1]-s.y-q*s.gx-c*s.gy)>30){s.mode='held';s.el.classList.add('off');buzz(12);if(s.nail.animate)s.nail.animate([{transform:'none'},{transform:'translate(2px,-7px) rotate(14deg) scale(1.16)',offset:.35},{transform:'none'}],SP.pop)}}
-  if(s.mode==='home'){s.t+=dt;const[hx,hy]=this.hole(s);if(Math.hypot(hx,hy)<5&&s.t>.08||s.t>1.1)this.nailIt(s)}
-  const still=s.mode==='pin'&&this.held!==s&&!this.V&&Math.abs(s.w)<.018&&Math.abs(s.a-s.a0)<.004&&s.b<.004&&Math.abs(s.l-s.lt)<.01;
-  if(still){s.a=s.a0;s.w=s.b=s.bv=s.vx=s.vy=0;s.l=s.lt;this.seat(s)}else busy=busy||s.vis||s.mode!=='pin';
-  if(s.vis||s.mode!=='pin')this.put(s)}
- if(busy)this.raf=requestAnimationFrame(t=>this.frame(t))},
-/* back on the wall: the pin goes in, the paper keeps the swing it came with */
-nailIt(s){s.mode='pin';s.lt=0;s.a=Math.atan2(Math.sin(s.a),Math.cos(s.a));const w=clamp(s.w+clamp(-s.vx/s.r*.55,-3,3),-4.5,4.5);this.seat(s);s.w=Math.abs(w)<.8?s.sg*1.2:w;s.vx=-s.w*(s.y);s.vy=s.w*s.x;s.bv+=1.6;s.el.classList.remove('off');buzz(9);s.nail.animate?.([{transform:'translate(3px,-16px) scale(1.4)'},{transform:'none'}],SP.pop)},
-grab(el,x,y){const s=this.m.get(el.dataset.id);if(!s||s.up)return false;const r=s.nail.getBoundingClientRect(),dx=x-r.left-r.width/2-s.x,dy=y-r.top-r.height/2-s.y,c=Math.cos(s.a),q=Math.sin(s.a);s.gx=clamp(c*dx+q*dy,-s.W/2,s.W/2);s.gy=clamp(-q*dx+c*dy,-s.H/2,s.H/2);if(s.mode==='home')s.mode='held';s.lt=1;this.held=s;this.px=x;this.py=y;el.classList.add('held');buzz(10);this.wake();return true},
-to(x,y){this.px=x;this.py=y},
-drop(){const s=this.held;if(!s)return;this.held=null;s.el.classList.remove('held');s.lt=0;if(s.mode==='held'){s.mode='home';s.t=0;s.a=Math.atan2(Math.sin(s.a),Math.cos(s.a));const v=Math.hypot(s.vx,s.vy),k=v>1900?1900/v:1;s.vx*=k;s.vy*=k}this.wake()},
+/* the notes are drawn as real sheets (sheet.js) on one see-through canvas that scrolls with the page */
+const PV=`#version 300 es
+in vec3 p;in vec3 n;in vec3 t;uniform vec2 V,O;uniform vec3 C;uniform float D,sh;out vec3 N;out vec3 T;out vec2 M;
+void main(){vec2 q;float k=D/(D-min(p.z,D*.7)+C.z);if(sh>.5)q=p.xy+vec2(1.2,2.)+p.z*vec2(.2,.42);else q=C.xy+(p.xy-C.xy)*k;q+=O;N=n;T=t;M=p.xy;gl_Position=vec4(q.x/V.x*2.-1.,1.-q.y/V.y*2.,sh>.5?0.:-p.z/1500.,1.);}`;
+const PF=`#version 300 es
+precision highp float;in vec3 N;in vec3 T;in vec2 M;uniform sampler2D tx;uniform vec3 pa;uniform vec2 sz;uniform float sh;out vec4 o;
+vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
+void main(){if(sh>.5){o=vec4(1.);return;}bool f=gl_FrontFacing;vec4 c=texture(tx,T.xy,-.6);if(c.a<.5)discard;c.rgb/=c.a;vec3 n=normalize(N);if(!f)n=-n;n.z=abs(n.z);
+ if(!f)c.rgb=mix(pa*.955,c.rgb,.09);
+ float d=T.z,cr=0.;if(d>.01){vec2 g=T.xy*sz/15.,b=floor(g),r=fract(g);float m=9.,m2=9.;vec2 id=vec2(0.);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 q=vec2(float(i),float(j)),k=h2(b+q);float e=length(q+k-r);if(e<m){m2=m;m=e;id=k;}else if(e<m2)m2=e;}
+  n.xy+=(id-.5)*.62*d;cr=(1.-smoothstep(0.,.075,m2-m))*d;n=normalize(n);}
+ vec3 L=normalize(vec3(-.42,-.62,.92));float e=dot(n,L)/L.z,s=e<1.?mix(.58,1.,clamp(e,0.,1.)):1.;c.rgb*=s;c.rgb+=(1.-c.rgb)*clamp(e-1.,0.,.4)*.55;c.rgb=mix(c.rgb,vec3(1.),cr*.13);o=vec4(c.rgb,1.);}`;
+const QV=`#version 300 es
+in vec2 q;uniform vec4 R;uniform float zz;out vec2 U;void main(){U=q;gl_Position=vec4(R.xy+(q*.5+.5)*R.zw,zz,1.);}`;
+const QF=`#version 300 es
+precision highp float;in vec2 U;uniform sampler2D tx;uniform vec2 st;uniform float al;out vec4 o;void main(){vec2 u=U*.5+.5;if(al>0.){o=vec4(0.,0.,0.,texture(tx,u).r*al);return;}float s=0.,w=0.;for(int i=-4;i<5;i++){float g=exp(-float(i*i)/7.);s+=texture(tx,u+st*float(i)).r*g;w+=g;}o=vec4(s/w);}`;
+/* the pin: a glossy ball on the wall, with its own shadow */
+const NF=`#version 300 es
+precision highp float;in vec2 U;uniform vec3 a,b;uniform float up;out vec4 o;void main(){vec2 p=vec2(U.x,-U.y)*2.2;vec2 s=p-vec2(.32,.55)-up*vec2(.35,.8);float sd=.42*exp(-dot(s,s)*1.5);p+=up*vec2(-.1,.9);float r=length(p);vec4 c=vec4(0.,0.,0.,sd);float e=1.-smoothstep(.95,1.03,r);if(r<1.05){vec3 n=vec3(p,sqrt(max(0.,1.-r*r)));float d=max(0.,dot(n,normalize(vec3(-.45,-.65,.75))));vec3 k=mix(b*.72,a,d);vec2 g=p-vec2(-.34,-.42);k+=.85*exp(-dot(g,g)*22.)+.12*pow(1.-n.z,2.);c=mix(c,vec4(min(k,1.),1.),e);}o=c;}`;
+const HANG={m:new Map,raf:0,last:0,sy:0,S:0,on:false,held:null,gl:null,M:160,rate:10,
+live(){return!!this.gl&&!calm()},
+init(){if(this.box)return;const b=this.box=document.createElement('div'),c=this.c=document.createElement('canvas');b.id='sheets';b.setAttribute('aria-hidden','true');b.append(c);document.body.append(b);try{const g=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:true});if(!g)return;const mk=(v,f)=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));g.attachShader(p,h)}['p','n','t'].forEach((n,k)=>g.bindAttribLocation(p,k,n));if(v===QV)g.bindAttribLocation(p,0,'q');g.linkProgram(p);const u={};for(let k=0;k<g.getProgramParameter(p,g.ACTIVE_UNIFORMS);k++){const n=g.getActiveUniform(p,k).name;u[n]=g.getUniformLocation(p,n)}return{p,u}};
+ this.P=mk(PV,PF);this.Q=mk(QV,QF);this.X=mk(QV,NF);this.quad=g.createVertexArray();g.bindVertexArray(this.quad);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.bindVertexArray(null);
+ this.fb=[0,1].map(()=>{const t=g.createTexture(),f=g.createFramebuffer();return{t,f}});this.an=g.getExtension('EXT_texture_filter_anisotropic');g.frontFace(g.CW);this.gl=g;c.addEventListener('webglcontextlost',e=>{e.preventDefault();this.gl=null;this.held=null;cancelAnimationFrame(this.raf);this.raf=0;b.hidden=true;document.querySelectorAll('.wall.gl').forEach(w=>w.classList.remove('gl'));this.rest()})}catch(e){console.warn(e);this.gl=null}
+ document.fonts?.load('20px "Everkeep Hand"').then(()=>{for(const s of this.m.values())s.ink=null;this.wake()},()=>{})},
+/* the canvas covers the screen and a bit more. it moves with the page, and is only re-placed when the page has run far */
+place(force){const g=this.gl,c=this.c,w=document.documentElement.clientWidth,h=innerHeight+this.M*2,full=Math.ceil(view.offsetTop+view.offsetHeight);this.box.style.height=full+'px';const dp=Math.min(2,devicePixelRatio||1,Math.sqrt(3.2e6/(w*h))),W=Math.round(w*dp),H=Math.round(h*dp);
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H;c.style.width=w+'px';c.style.height=h+'px';this.dp=dp;this.cw=w;this.ch=h;this.sw=Math.ceil(w/4);this.shh=Math.ceil(h/4);for(const f of this.fb){g.bindTexture(g.TEXTURE_2D,f.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,this.sw,this.shh,0,g.RGBA,g.UNSIGNED_BYTE,null);for(const[a,b]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,a,b);g.bindFramebuffer(g.FRAMEBUFFER,f.f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,f.t,0)}force=true}
+ const T=Math.round(scrollY-this.M);if(force||Math.abs(T-this.top)>this.M*.55){this.top=T;c.style.transform=`translateY(${T}px)`}},
+/* what is written on a note, printed on its sheet */
+print(s){const i=byId(s.id);if(!i)return;const g=this.gl,q=Math.min(3,(devicePixelRatio||1)*1.35),W=s.W,H=s.H,c=document.createElement('canvas'),x=c.getContext('2d'),pc=own1(PAPER,i.pc,'butter'),[pa,ink,ln]=PAPER[pc],pf=own1(PEN,i.pf,'hand'),pp=own1(RULE,i.pp,'lined'),k=W/100,pic=mine(i),load=(src,n)=>{const v=s.img?.[n];if(v?.src===src)return v.ok?v.m:null;const m=new Image,o={src,m,ok:false};(s.img||={})[n]=o;m.onload=()=>{o.ok=true;s.ink=null;this.wake();this.paint()};m.src=src;return null};
+ c.width=Math.round(W*q);c.height=Math.round(H*q);x.scale(q,q);x.beginPath();x.roundRect?x.roundRect(0,0,W,H,2.5):x.rect(0,0,W,H);x.fillStyle=pa;x.fill();x.clip();
+ const fam={hand:'"Everkeep Hand","Noteworthy",cursive',neat:getComputedStyle(document.body).fontFamily,type:'"American Typewriter","Courier New",monospace'}[pf];
+ if(pic){const m=load(pic,'pic'),a=9,t=21,w=W-18,h=H-t-34;x.fillStyle='#0001';x.fillRect(a,t,w,h);if(m){const z=Math.max(w/m.width,h/m.height),sw=w/z,sh=h/z;x.drawImage(m,(m.width-sw)/2,(m.height-sh)/2,sw,sh,a,t,w,h)}x.fillStyle=ink;x.font='17px "Everkeep Hand","Noteworthy",cursive';let l=i.title;while(l.length>1&&x.measureText(l).width>w-10)l=l.slice(0,-2).trimEnd()+'…';x.fillText(l,12,H-12)}
+ else{x.strokeStyle=ln;x.fillStyle=ln;x.lineWidth=1;if(pp==='lined')for(let y=26*k;y<H;y+=12*k)x.fillRect(0,y-1,W,1);x.globalAlpha=.5;if(pp==='grid'){for(let y=0;y<H;y+=6*k)x.fillRect(0,y,W,1);for(let y=0;y<W;y+=6*k)x.fillRect(y,0,1,H)}x.globalAlpha=1;if(pp==='dots')for(let y=3*k;y<H;y+=6*k)for(let u=3*k;u<W;u+=6*k){x.beginPath();x.arc(u,y,.8*k,0,7);x.fill()}
+  const st=own1(STK,i.st,''),sz=19*k,sx=W-8*k-sz,sy=15*k;if(st){const m=load('data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="138" height="138" viewBox="-3 -3 46 46">${STK[st]}</svg>`),'st');if(m){x.save();x.translate(sx+sz/2,sy+sz/2);x.rotate(.157);x.shadowColor='#0004';x.shadowBlur=3*q;x.shadowOffsetY=1.5*q;x.drawImage(m,-sz/2,-sz/2,sz,sz);x.restore()}}
+  x.fillStyle=ink;x.textBaseline='alphabetic';const base=(pf==='hand'?9.4:7.6)*k,L=12*k;let y=15*k;const text=(t,f)=>{x.font=f;for(const p of String(t).split('\n')){let l='';const out=()=>{if(y+L<H-3*k){const e=clamp((H-3*k-y-L)/(1.2*L),.25,1);x.globalAlpha=e;x.fillText(l,9*k,y+L*.77);x.globalAlpha=1}y+=L;l=''};const room=()=>W-17*k-(st&&y<sy+sz?sz+3*k:0);for(let w of p.split(/\s+/)){if(y>H)return;const n=l?l+' '+w:w;if(x.measureText(n).width<=room()){l=n;continue}if(l)out();while(x.measureText(w).width>room()&&w.length>1){let c=w.length-1;while(c>1&&x.measureText(w.slice(0,c)).width>room())c--;l=w.slice(0,c);out();w=w.slice(c)}l=w}out()}};
+  if(!i.nt)text(i.title,`${pf==='hand'?400:700} ${base*(pf==='hand'?1.18:1)}px ${fam}`);text((i.note||'').slice(0,300),`400 ${base}px ${fam}`)}
+ x.fillStyle='#0000004d';x.beginPath();x.arc(s.b.uh,s.b.vh,2,0,7);x.fill();
+ /* torn paper shows its white fibres, and a mended note wears its tape */
+ const P=s.b.path,rag=(p,n,off)=>{for(let e=1;e<n;e++){const[a,b]=p[e-1],[d,f]=p[e],l=Math.hypot(d-a,f-b)||1,m=Math.ceil(l*2.2);for(let r=0;r<m;r++){const u=a+(d-a)*r/m,v=b+(f-b)*r/m,z=Math.abs(Math.sin((u*3.7+v*5.3)*1.7)*43.7%1),wd=.7+1.7*z;x.fillStyle=`rgba(255,255,255,${.55+.4*z})`;x.beginPath();x.arc(u+(P?.row?off*wd*.7:0),v+(P?.row?0:off*wd*.7),wd,0,7);x.fill()}}};
+ if(P&&s.b.open)rag(P.pts,s.b.open+1>P.pts.length?P.pts.length:s.b.open+1,1);
+ if(s.tape){const p=s.tape;x.strokeStyle='#0000002e';x.lineWidth=1;x.beginPath();p.forEach(([u,v],n)=>n?x.lineTo(u,v):x.moveTo(u,v));x.stroke();const[a,b]=[p[0],p[p.length-1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),r=Math.atan2(b[1]-a[1],b[0]-a[0]);for(const f of[.27,.73]){x.save();x.translate(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f);x.rotate(r+Math.PI/2+(f<.5?.09:-.07));const w=Math.min(62,W*.4),h=Math.min(19,l*.2);x.fillStyle='#fffef0b8';x.fillRect(-w/2,-h/2,w,h);x.fillStyle='#ffffff66';x.fillRect(-w/2,-h/2+2,w,3);x.fillStyle='#00000012';x.fillRect(-w/2,h/2-1,w,1);x.restore()}}
+ s.tex||=g.createTexture();g.bindTexture(g.TEXTURE_2D,s.tex);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);if(this.an)g.texParameterf(g.TEXTURE_2D,this.an.TEXTURE_MAX_ANISOTROPY_EXT,4);
+ const hx=v=>[1,3,5].map(n=>parseInt(v.slice(n,n+2),16)/255);s.pa=hx(pa);s.n1=hx(NAILS[pc][0]);s.n2=hx(NAILS[pc][1]);s.ink=true},
+mount(){const els=tab==='save'?view.querySelectorAll('.nt'):[],back=!this.on;this.on=els.length>0;if(!this.on){this.letAll();if(this.box)this.box.hidden=true;return}this.init();const live=this.live();this.box.hidden=!live;view.querySelector('.wall')?.classList.toggle('gl',live);if(back){this.sy=scrollY;this.S=0}
+ for(const s of this.m.values())s.el=null;for(const el of els){const id=el.dataset.id,h=hashOf(id),i=byId(id),paper=el.querySelector('.paper'),W=paper.offsetWidth,H=paper.offsetHeight,key=JSON.stringify([i.title,i.note,i.nt,i.pc,i.pp,i.pf,i.st,mine(i),W,H]);let s=this.m.get(id);const born=!s&&i?.created&&Date.now()-i.created<6e3;
+  if(!s){s={id,up:false,np:0,nv:0,ox:0,oy:0,cx:0,cy:0,cz:0};this.m.set(id,s)}s.el=el;s.paper=paper;s.nail=el.querySelector('.nail');if(s.key!==key){s.key=key;s.W=W;s.H=H;s.tape=null;this.fresh(s,h)}
+  let x=W/2,y=11,e=el;while(e&&e!==document.body){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}if(s.X!=null&&!back){s.ox+=s.X-x;s.oy+=s.Y-y}else s.ox=s.oy=0;s.X=x;s.Y=y;
+  if(live){if(back&&s.b.mode!=='pin'){this.fresh(s,h)}if(born){const b=s.b;for(let k=0;k<b.N;k++){b.y[k]-=230;b.x[k]+=(h&1?34:-34);b.z[k]=40}b.home();b.t0=0}else if(back)for(let k=0;k<s.b.N;k++)s.b.vz[k]+=260*s.b.v[k]/H}
+  s.a=s.b.lean();s.paper.style.visibility=s.up?'hidden':'';if(!live)this.pose(s);s.still=0}
+ for(const[k,s]of this.m)if(!s.el&&!byId(k)){this.toss(s);this.m.delete(k)}if(this.held&&!this.held.el)this.letAll();
+ if(live){this.place(true);if(back)this.box.animate?.([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{...SP.soft,delay:120,fill:'backwards'});this.wake()}},
+fresh(s,h=hashOf(s.id)){s.b=new Sheet(s.W,s.H,h&1?1:-1,h%97+1);s.b.pin();s.ink=null;s.still=0},
+toss(s){const g=this.gl;if(g&&s.vao){g.deleteTexture(s.tex);g.deleteBuffer(s.vb);g.deleteBuffer(s.ib);g.deleteVertexArray(s.vao)}s.vao=s.tex=null},
+/* the plain page version of the paper leans the same way, for opening and closing */
+pose(s){s.a=s.b.lean();s.paper.style.transform=`rotate(${s.a.toFixed(4)}rad)`},rest(){for(const s of this.m.values())if(s.el&&s.b)this.pose(s)},
+wake(){for(const s of this.m.values())s.still=s.qt=0;if(this.raf||!this.on||!this.live())return;this.last=performance.now()-17;this.raf=requestAnimationFrame(t=>this.frame(t))},
+frame(now){this.raf=0;if(!this.on||!this.live())return;const real=Math.max(.007,(now-this.last)/1000),dt=Math.min(real,.034);this.last=now;
+ /* the wall rushes past the air, so the paper feels the wind of the scroll, and is thrown when the scroll starts or stops */
+ const y=scrollY,v=(y-this.sy)/real;this.sy=y;const S0=this.S;this.S=Math.abs(v)>1.2e4?0:lerp(S0,clamp(v,-4200,4200),.36);if(Math.abs(this.S)<4)this.S=0;const dS=clamp(this.S-S0,-1300,1300),t0=performance.now();let busy=this.S!==0||!!this.held,n=Math.max(4,Math.round(dt*60*this.rate));const h=dt/n;
+ for(const s of this.m.values()){if(!s.el||s.up||dlg.open)continue;const b=s.b,far=s.Y+s.H<y-160||s.Y>y+innerHeight+160;s.ox*=Math.exp(-dt*11);s.oy*=Math.exp(-dt*11);if(Math.abs(s.ox)+Math.abs(s.oy)>.3)busy=true;else s.ox=s.oy=0;
+  if(s.np||s.nv){s.nv+=(-320*s.np-17*s.nv)*dt;s.np+=s.nv*dt;busy=true;if(Math.abs(s.np)+Math.abs(s.nv)*.05<.01)s.np=s.nv=0}
+  if(far&&b.mode==='pin'||s.still>14&&!this.S&&this.held!==s)continue;
+  if(this.held===s)this.follow(s,dt,n);const w=b.mode==='pin'||b.mode==='home';for(let k=0;k<n;k++){if(this.held===s)for(const g of b.grips){g.x+=g.sx;g.y+=g.sy}b.sub(h,w?this.S:0,w?dS/n:0)}
+  if(b.crease()>3&&b.crush&&now-(s.bz||0)>70){s.bz=now;buzz(5)}
+  if(this.held===s)this.feel(s,dt);else if(b.mode==='home'){b.t0+=dt;const q=b.q;if(Math.hypot(q[0],q[1])<5&&Math.hypot(q[3],q[4])<420||b.t0>1.5)this.nailIt(s)}else if(b.mode==='fall'){b.t0+=dt;let top=1e9;for(let k=0;k<b.N;k++)top=Math.min(top,b.y[k]);if(b.t0>2.4||s.Y+top>y+innerHeight+40)this.mend(s)}
+  if(!Number.isFinite(b.x[0]+b.y[9]+b.z[40])){this.fresh(s);continue}
+  const g=b.grips,tx=g.length?g.reduce((a,e)=>a+e.x,0)/g.length:b.mode==='pin'?0:b.x[b.hole],ty=g.length?g.reduce((a,e)=>a+e.y,0)/g.length:b.mode==='pin'?0:b.y[b.hole],k=1-Math.exp(-dt*14);s.cx+=(tx-s.cx)*k;s.cy+=(ty-s.cy)*k;s.cz+=((g.length?30:0)-s.cz)*k;
+  if(b.mode==='pin'&&this.held!==s&&!this.S&&(s.qt=(s.qt||0)+dt,this.calmDown(s,dt),b.speed()<15)){if(++s.still>14)for(const A of['vx','vy','vz'])b[A].fill(0)}else{s.still=0;if(this.S||b.mode!=='pin'||this.held===s)s.qt=0}busy=busy||s.still<=14}
+ const ms=performance.now()-t0;this.ms=lerp(this.ms||ms,ms,.1);this.rate=clamp(this.rate+(this.ms>8?-.25:this.ms<4.5?.05:0),6,10);
+ this.paint();if(busy&&!dlg.open)this.raf=requestAnimationFrame(t=>this.frame(t))},
+/* the last little movements die out softly, so a note always comes to rest */
+calmDown(s,dt){if(s.qt<1.2)return;const b=s.b,k=Math.exp(-dt*Math.min(30,(s.qt-1.2)*5));for(const A of[b.vx,b.vy,b.vz])for(let i=0;i<b.N;i++)A[i]*=k},
+/* fingers, in the note's own space */
+follow(s,dt,n){for(const g of s.b.grips){if(g.w){const a=s.b.grips[0],l=g.len*g.w;g.cx=a.cx+g.dx*l;g.cy=a.cy+g.dy*l}const X=g.cx-s.X-s.ox,Y=g.cy+scrollY-s.Y-s.oy;g.sx=(X-g.x)/n;g.sy=(Y-g.y)/n}},
+feel(s,dt){const b=s.b,r=b.hands(dt),now=performance.now();if(r==='rip'||r==='torn'){s.ink=null;buzz(r==='torn'?[14,24,18]:6)}
+ if(b.mode==='pin'){let m=0;for(const g of b.grips)m=Math.max(m,Math.hypot(g.gx,g.gy));if(m>15||b.grips.length>1){b.free();s.nv=16;buzz(12)}}},
+paint(){const g=this.gl;if(!g||!this.on)return;this.place();const L=[...this.m.values()].filter(s=>s.el&&s.b&&s.Y+s.oy>this.top-260&&s.Y+s.oy<this.top+this.ch+60),up=s=>this.held===s||s.b.mode!=='pin';for(const s of L){if(!s.ink)this.print(s);this.feed(s)}
+ g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,this.c.width,this.c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);const A=L.filter(s=>!up(s)),B=L.filter(up);for(const[l,soft,al]of[[A,1,.36],[B,2.3,.34]]){const v=l.filter(s=>!s.up);if(v.length)this.shade(v,soft,al);for(const s of l===A?L:[])if(up(s)||s.up)this.knob(s);for(const s of v){this.sheet(s,0);if(l===A)this.knob(s)}}},
+feed(s){const g=this.gl,b=s.b;if(!s.vao||s.of!==b){this.of1(s)}const f=s.f,W=s.W,H=s.H;b.normals();for(let i=0,k=0;i<b.N;i++){f[k++]=b.x[i];f[k++]=b.y[i];f[k++]=b.z[i];f[k++]=b.ax[i];f[k++]=b.ay[i];f[k++]=b.az[i];f[k++]=b.u[i]/W;f[k++]=b.v[i]/H;f[k++]=b.dmg[i]}g.bindVertexArray(s.vao);g.bindBuffer(g.ARRAY_BUFFER,s.vb);g.bufferSubData(g.ARRAY_BUFFER,0,f,0,b.N*9);if(b.dirty){g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,s.ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,b.tri,g.DYNAMIC_DRAW);b.dirty=false}g.bindVertexArray(null)},
+of1(s){const g=this.gl;s.vao||=g.createVertexArray();s.vb||=g.createBuffer();s.ib||=g.createBuffer();s.of=s.b;s.b.dirty=true;s.f=new Float32Array(s.b.M*9);g.bindVertexArray(s.vao);g.bindBuffer(g.ARRAY_BUFFER,s.vb);g.bufferData(g.ARRAY_BUFFER,s.f.byteLength,g.DYNAMIC_DRAW);for(let k=0;k<3;k++){g.enableVertexAttribArray(k);g.vertexAttribPointer(k,3,g.FLOAT,false,36,k*12)}g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,s.ib);g.bindVertexArray(null)},
+sheet(s,sh){const g=this.gl,{p,u}=this.P;g.useProgram(p);g.uniform2f(u.V,this.cw,this.ch);g.uniform2f(u.O,s.X+s.ox,s.Y+s.oy-this.top);g.uniform3f(u.C,s.cx,s.cy,s.cz);g.uniform1f(u.D,820);g.uniform1f(u.sh,sh);if(!sh){g.enable(g.DEPTH_TEST);g.clear(g.DEPTH_BUFFER_BIT);g.disable(g.BLEND);g.uniform3fv(u.pa,s.pa);g.uniform2f(u.sz,s.W,s.H);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,s.tex);g.uniform1i(u.tx,0)}g.bindVertexArray(s.vao);g.drawElements(g.TRIANGLES,s.b.tri.length,g.UNSIGNED_SHORT,0);g.disable(g.DEPTH_TEST)},
+shade(l,soft,al){const g=this.gl,[a,b]=this.fb;g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.viewport(0,0,this.sw,this.shh);g.bindFramebuffer(g.FRAMEBUFFER,a.f);g.clear(g.COLOR_BUFFER_BIT);for(const s of l)this.sheet(s,1);const{p,u}=this.Q;g.useProgram(p);g.bindVertexArray(this.quad);g.activeTexture(g.TEXTURE0);g.uniform1i(u.tx,0);g.uniform4f(u.R,-1,-1,2,2);g.uniform1f(u.al,0);const pass=(t,f,x,y)=>{g.bindFramebuffer(g.FRAMEBUFFER,f);g.bindTexture(g.TEXTURE_2D,t);g.uniform2f(u.st,x,y);g.drawArrays(g.TRIANGLE_STRIP,0,4)};pass(a.t,b.f,soft*.55/this.sw,0);pass(b.t,a.f,0,soft*.55/this.shh);g.viewport(0,0,this.c.width,this.c.height);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.uniform1f(u.al,al);pass(a.t,null,0,0)},
+knob(s){const g=this.gl,{p,u}=this.X,r=9.5*2.2,x=s.X+s.ox,y=s.Y+s.oy-this.top;g.useProgram(p);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.disable(g.DEPTH_TEST);if(!s.up&&s.b.mode==='pin'){g.enable(g.DEPTH_TEST);g.depthMask(false)}g.bindVertexArray(this.quad);g.uniform4f(u.R,(x-r)/this.cw*2-1,1-(y+r)/this.ch*2,r*4/this.cw,r*4/this.ch);g.uniform3fv(u.a,s.n1);g.uniform3fv(u.b,s.n2);g.uniform1f(u.zz,-15/1500);g.uniform1f(u.up,clamp(s.np,-.15,1.4));g.drawArrays(g.TRIANGLE_STRIP,0,4);g.depthMask(true);g.disable(g.DEPTH_TEST)},
+nailIt(s){s.b.pin();s.np=.9;s.nv=-14;s.still=0;buzz(9)},
+/* ripped right through, the pieces drop. then the note comes back, taped together: nothing you wrote is lost */
+mend(s){const p=s.b.path?.pts;this.fresh(s);if(p)s.tape=p.map(e=>[...e]);const b=s.b,d=Math.min(520,s.Y-scrollY+s.H+30);for(let k=0;k<b.N;k++){b.y[k]-=Math.max(200,d);b.z[k]=36}b.home();b.t0=0},
+grab(el,x,y,id=1){const s=this.m.get(el.dataset.id);if(!s||s.up||!this.live()||this.held&&this.held!==s||s.b.mode==='fall')return false;const b=s.b;if(b.mode==='home')b.free();const g=b.take(x-s.X-s.ox,y+scrollY-s.Y-s.oy,id);g.cx=x;g.cy=y;g.sx=g.sy=0;this.held=s;s.still=0;s.el.classList.add('held');buzz(10);this.wake();return true},
+/* a second finger, anywhere on or right next to the paper */
+second(e){const s=this.held;if(!s||s.b.grips.length>1)return;const x=e.clientX-s.X-s.ox,y=e.clientY+scrollY-s.Y-s.oy;let m=1e9;for(let k=0;k<s.b.N;k++)m=Math.min(m,Math.hypot(s.b.x[k]-x,s.b.y[k]-y));if(m>46)return;const g=s.b.take(x,y,e.pointerId);g.cx=e.clientX;g.cy=e.clientY;g.sx=g.sy=0;s.two=true;buzz(8);this.wake()},
+/* with a mouse, the wheel or a trackpad pinch is the other finger */
+wheel(e){const s=this.held;if(!s)return;e.preventDefault();const b=s.b;let g=b.grips.find(g=>g.w);if(!g){if(b.grips.length!==1)return;const a=b.grips[0];let u=s.W-a.u,v=s.H-a.v;if(Math.hypot(u-a.u,v-a.v)<70){u=a.u>s.W/2?s.W*.12:s.W*.88;v=a.v}let k=0,m=1e9;for(let i=0;i<b.n0;i++){const d=Math.hypot(b.u[i]-u,b.v[i]-v);if(d<m){m=d;k=i}}g=b.take(b.x[k],b.y[k],'w');const X=b.x[k]-a.x,Y=b.y[k]-a.y;g.len=Math.hypot(X,Y)||60;g.dx=X/g.len;g.dy=Y/g.len;g.w=1;g.cx=a.cx+X;g.cy=a.cy+Y;g.sx=g.sy=0;s.two=true}g.w=clamp(g.w*Math.exp(-clamp(e.deltaY,-60,60)*(e.ctrlKey?.012:.004)),.12,3.4);this.wake()},
+move(e){const g=this.held?.b.grips.find(g=>g.id===e.pointerId);if(g){g.cx=e.clientX;g.cy=e.clientY}},
+drop(id){const s=this.held;if(!s)return;const b=s.b;if(!b.grips.some(g=>g.id===id))return;b.drop(id);if(b.grips.some(g=>g.w))b.drop('w');if(s.two)swiped=performance.now();if(b.grips.length)return;this.held=null;s.two=false;s.el?.classList.remove('held');if(b.done){b.mode='fall';b.t0=0}else if(b.mode==='off'){b.home();b.t0=0}this.wake()},
+letAll(){const s=this.held;if(s)for(const g of[...s.b.grips])this.drop(g.id)},
 /* the paper on the wall and the paper in the card are the same sheet: it flies between the two */
 of(e){return e?.classList?.contains('paper')&&e.isConnected?this.m.get(e.closest('.nt')?.dataset.id):null},
 wing(s,pad,F){const P=pad.getBoundingClientRect(),W=pad.offsetWidth,H=pad.offsetHeight,B=s.paper.getBoundingClientRect(),k=s.W/W,q=document.createElement('div'),a=pad.cloneNode(true),b=s.paper.cloneNode(true);q.className='wing';q.setAttribute('aria-hidden','true');q.inert=true;a.style.visibility=b.style.visibility='';a.removeAttribute('data-a');b.style.transform=`scale(${1/k})`;b.style.width=s.W+'px';
  Object.assign(q.style,{left:P.left+'px',top:P.top+'px',width:W+'px',height:H+'px'});q.append(a,b);const cx=B.left+B.width/2,cy=B.top+B.height/2,tx=cx+Math.sin(s.a)*s.H/2,ty=cy-Math.cos(s.a)*s.H/2,cut=(v)=>`inset(-40px -40px ${v}px -40px)`;
  return{q,a,b,wall:{transform:`translate(${tx-P.left-W/2}px,${ty-P.top}px) rotate(${s.a}rad) scale(${k})`,clipPath:cut(Math.max(0,H-s.H/k)-(H>s.H/k?0:40))},card:{transform:'none',clipPath:cut(P.bottom>F.bottom?P.bottom-F.bottom:-40)}}},
-rise(from,s0){const s=this.of(from),pad=s0.querySelector('.pad[data-a=edit]');if(!s||!pad)return;const w=this.wing(s,pad,s0.getBoundingClientRect());return()=>{dlg.append(w.q);s.up=true;s.paper.style.visibility=pad.style.visibility='hidden';let live=true;
+rise(from,s0){const s=this.of(from),pad=s0.querySelector('.pad[data-a=edit]');if(!s||!pad)return;this.pose(s);const w=this.wing(s,pad,s0.getBoundingClientRect());return()=>{dlg.append(w.q);s.up=true;this.paint();s.paper.style.visibility=pad.style.visibility='hidden';let live=true;
  w.b.animate([{opacity:1},{opacity:0,offset:.3},{opacity:0}],{duration:SP.open.duration,fill:'both'});
  const an=w.q.animate([w.wall,w.card],{...SP.open,fill:'both'}),end=()=>{if(!live)return;live=false;w.q.remove();pad.getAnimations().forEach(a=>a.cancel());pad.style.visibility=''};an.finished.then(end,end);const f=()=>{if(!live)return;if(!pad.isConnected||shutting)return end();requestAnimationFrame(f)};requestAnimationFrame(f)}},
 /* returns true when the paper flies home by itself */
 sink(from,s0,go){const s=this.of(from)||[...this.m.values()].find(x=>x.up);if(!s)return;const pad=s0.querySelector('.pad[data-a=edit]');if(!go||!pad||!s.paper.isConnected||!seen(s.paper)){this.down(s);return}
  const w=this.wing(s,pad,s0.getBoundingClientRect());dlg.append(w.q);pad.style.visibility='hidden';w.b.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:350,fill:'both'});w.q.animate([w.card,w.wall],{duration:350,easing:'cubic-bezier(.35,.7,.25,1)',fill:'both'});return s},
-down(s){s.up=false;s.mode='pin';this.seat(s);if(s.paper)s.paper.style.visibility='';if(s.el?.isConnected&&!calm())this.nailIt(s);this.wake()},
+down(s){s.up=false;this.fresh(s);if(s.paper)s.paper.style.visibility='';if(s.el?.isConnected&&!calm()){for(let k=0;k<s.b.N;k++)s.b.vz[k]+=420*s.b.v[k]/s.H;this.nailIt(s)}this.wake()},
 };
 addEventListener('scroll',()=>{if(HANG.on&&!dlg.open)HANG.wake()},{passive:true});
+addEventListener('resize',()=>{if(HANG.on&&!HANG.held)HANG.mount()});
+document.addEventListener('pointermove',e=>HANG.move(e));for(const n of['pointerup','pointercancel'])document.addEventListener(n,e=>HANG.drop(e.pointerId));
+document.addEventListener('touchstart',e=>{if(HANG.held||e.touches.length>1&&HANG.live()&&e.touches[0].target.closest?.('.nt'))e.cancelable&&e.preventDefault()},{passive:false});
+document.addEventListener('gesturestart',e=>{if(HANG.held)e.preventDefault()});addEventListener('wheel',e=>{if(HANG.held)HANG.wheel(e)},{passive:false});

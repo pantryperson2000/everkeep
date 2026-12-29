@@ -554,3 +554,4 @@ button.pad{display:flex;flex-direction:column;align-items:stretch;justify-conten
 .off .nail{z-index:-1}.pin.nt{isolation:isolate}
 .wing{position:absolute;z-index:4;transform-origin:50% 0;pointer-events:none;will-change:transform}.wing>.pad{height:100%;margin:0}.wing>.paper{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:none}
 #ctx .lift:has(.nt){background:none;box-shadow:none;overflow:visible}
+#sheets{position:absolute;left:0;top:0;width:100%;z-index:2;overflow:hidden;pointer-events:none}#sheets canvas{position:absolute;left:0;top:0;display:block}.wall.gl .paper,.wall.gl .nail{opacity:0}
