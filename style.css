@@ -212,7 +212,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25,1.35)}
 .key{display:grid;grid-template-columns:minmax(0,1fr);column-gap:28px}
 .key button{min-height:40px;display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:9px;font-size:.882rem}.key button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.key b{font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}.key i{width:9px;height:9px;border-radius:5px;background:var(--q)}
 /* saves */
-.wall{columns:2;column-gap:14px}
+.wall{display:flex;gap:14px;align-items:flex-start}.wall>div{flex:1 1 0;min-width:0}
 .pin{display:block;width:100%;break-inside:avoid;margin-bottom:20px}
 .pic{border-radius:calc(var(--rd,26px)*.85);overflow:hidden;position:relative}
 .pic svg{width:100%;height:100%}
@@ -298,13 +298,13 @@ dialog::backdrop{background:none}
  .today.has{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:36px}.today .lt{grid-column:1/-1}
  .account,.account+*{max-width:none}#view.account,#ghost.acc>div{padding-inline:max(var(--m),calc((100vw - 640px)/2))}
  .track>.box,.track>section.one{max-width:none}
- .wall{columns:3;column-gap:20px}.kinds{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .wall{gap:20px}.kinds{grid-template-columns:repeat(3,minmax(0,1fr))}
  .groups{columns:2;column-gap:28px}.groups section{break-inside:avoid;margin-bottom:26px}
  .sheet{left:50%;right:auto;width:540px;margin-left:-270px;bottom:auto;top:50%;translate:0 -50%;max-height:calc(100% - 48px)}
  .hero{height:370px}
 }
 @media(max-width:759px){.groups{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}}
-@media(min-width:1040px){.wall{columns:4}.kinds{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1040px){.kinds{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-transparency:reduce){.g1,.menu{background:var(--cell)!important;backdrop-filter:none!important}.g2{display:none}}
 @media(prefers-contrast:more){.g1{background:var(--cell)}.glass{outline:1.500px solid var(--ink)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -540,3 +540,17 @@ button.bub{position:relative;transition:scale .45s var(--spring)}button.bub.dn{s
 .untick{min-height:44px;padding:0 16px}
 .cook{list-style:none;margin:0;padding:6px 16px;counter-reset:s}.cook li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding:14px 0;font-size:max(20px,1.18rem);line-height:1.36;overflow-wrap:anywhere}.cook li::before{content:counter(s);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#c25400;color:#fff;font-size:16px;font-weight:700}.cook li+li{border-top:.5px solid var(--line,#8884)}
 button.pad{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}.swa .rl i,.swa .pn i{background:var(--cell2)}.untick{display:block}
+
+/* notes pinned to the Save page */
+.pin.nt{position:relative;margin:12px 0 26px;touch-action:pan-y;cursor:grab}.pin.nt.dn{transform:none}.pin.nt.held,.pin.nt.off{z-index:6}.pin.nt.held{cursor:grabbing}.pin.nt:has(:focus-visible){outline-offset:6px}
+.paper{--l:0;position:relative;display:block;transform-origin:50% 11px;border-radius:4px 4px 20px 4px;background:var(--pa);box-shadow:0 1px 1px #0000001f,0 calc(5px + 20px*var(--l)) calc(12px + 26px*var(--l)) calc(-5px - 4px*var(--l)) #00000061;will-change:transform}
+.face1{position:relative;display:block;overflow:hidden;border-radius:inherit}
+.paper::after{content:'';position:absolute;left:50%;top:9px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#0000004d}
+.paper .curl{width:21px;height:21px;border-radius:6px 0 20px 0}
+.paper .npv{border-radius:inherit}.paper .npv b{padding:15cqw 8cqw 0 9cqw;bottom:5cqw;overflow:hidden;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}
+.paper .npv[data-pp=lined]::before{background-position:0 14cqw}
+.pola .face1{padding:9px 9px 0;display:grid;grid-template-rows:minmax(0,1fr) auto}.pola .shot{display:block;overflow:hidden;border-radius:2px;margin-top:12px}.pola .shot img{display:block;width:100%;height:100%;object-fit:cover}.pola em{font:400 17px/1.15 "Everkeep Hand","Noteworthy",cursive;letter-spacing:0;color:var(--pi);padding:7px 14px 10px 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nail{position:absolute;left:50%;top:11px;width:19px;height:19px;margin:-9.500px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 7%,#ffffff8c 13%,#0000 30%),radial-gradient(circle at 42% 38%,var(--n1),var(--n2) 72%);box-shadow:inset 0 -2px 3px #00000038,2px 4px 4px #00000052,4px 8px 8px -2px #00000040;pointer-events:none}
+.off .nail{z-index:-1}.pin.nt{isolation:isolate}
+.wing{position:absolute;z-index:4;transform-origin:50% 0;pointer-events:none;will-change:transform}.wing>.pad{height:100%;margin:0}.wing>.paper{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:none}
+#ctx .lift:has(.nt){background:none;box-shadow:none;overflow:visible}

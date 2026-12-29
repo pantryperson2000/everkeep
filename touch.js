@@ -11,12 +11,13 @@ document.addEventListener('pointerdown',e=>{if(e.button||hand||ctx.open)return;c
  const el=t.closest(PRESS);if(openRow&&!openRow.contains(t)){shutRow();swiped=performance.now()+150}
  if(el&&!el.disabled)pressOn(el,e.pointerType==='touch');const sg=t.closest('.switch');if(sg){SWG.press(sg);buzz(5)}
  const G=hand={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),el:t,mouse:e.pointerType==='mouse',mode:'',v:0,lx:e.clientX,lt:performance.now()};
- const h=!dlg.open&&t.closest('.swrow[data-id],.pin,.story,.card[data-id]');if(h&&!t.closest('.btn,.sa'))G.hold=setTimeout(()=>{if(hand===G&&!G.mode){G.mode='menu';letgo();popMenu(h)}},430)});
+ const h=!dlg.open&&t.closest('.swrow[data-id],.pin,.story,.card[data-id]');if(h&&h.matches('.nt')&&!calm()){if(!G.mouse)G.hold=setTimeout(()=>{if(hand===G&&!G.mode&&HANG.grab(h,G.x,G.y)){G.mode='note';G.r=h;letgo();swiped=performance.now()+4e3}},170)}else if(h&&!t.closest('.btn,.sa'))G.hold=setTimeout(()=>{if(hand===G&&!G.mode){G.mode='menu';letgo();popMenu(h)}},430)});
 document.addEventListener('pointermove',e=>{const G=hand;if(!G||e.pointerId!==G.id)return;const dx=e.clientX-G.x,dy=e.clientY-G.y,n=performance.now();if(n>G.lt+4){G.v=lerp(G.v,(e.clientX-G.lx)/(n-G.lt),.5);G.lx=e.clientX;G.lt=n}
  if(G.mode==='menu'){const o=document.elementFromPoint(e.clientX,e.clientY)?.closest('.menu button,.menu a');if(Math.hypot(dx,dy)>10&&o!==G.hot){G.hot?.classList.remove('hot');G.hot=o;o?.classList.add('hot');if(o)buzz(5)}return}
+ if(G.mode==='note'){if(Math.hypot(dx,dy)>7)G.mv=1;HANG.to(e.clientX,e.clientY);return}
  if(!G.mode){if(Math.hypot(dx,dy)<8)return;clearTimeout(G.hold);const H=Math.abs(dx)>Math.abs(dy)*1.1,t=G.el,q=s=>t.closest?.(s);
-  G.mode=q('input[type=range]')?'off':H&&(G.r=q('.switch'))?'switch':H&&(G.r=q('.segc'))?'seg':G.mouse&&(G.r=q('.chips'))?'chips':H&&(G.r=q('.calb'))?'cal':H&&(G.r=q('.swrow[data-id]'))&&(dx<0||openRow===G.r)?'row':H&&dx>0&&page&&!dlg.open&&view.contains(t)&&!q('.chips,input,select')?'back':'off';
-  if(!/switch|seg/.test(G.mode))letgo();if(G.mode==='off')return;swiped=n+4e3;if(G.mouse||G.mode!=='row')try{G.r?.setPointerCapture(e.pointerId)}catch{}
+  G.mode=q('input[type=range]')?'off':(H||G.mouse)&&!calm()&&!dlg.open&&(G.r=q('.nt'))&&HANG.grab(G.r,G.x,G.y)?'note':H&&(G.r=q('.switch'))?'switch':H&&(G.r=q('.segc'))?'seg':G.mouse&&(G.r=q('.chips'))?'chips':H&&(G.r=q('.calb'))?'cal':H&&(G.r=q('.swrow[data-id]'))&&(dx<0||openRow===G.r)?'row':H&&dx>0&&page&&!dlg.open&&view.contains(t)&&!q('.chips,input,select')?'back':'off';
+  if(!/switch|seg/.test(G.mode))letgo();if(G.mode==='off')return;swiped=n+4e3;if(G.mode==='note'){G.mv=1;HANG.to(e.clientX,e.clientY)}if(G.mouse||G.mode!=='row')try{G.r?.setPointerCapture(e.pointerId)}catch{}
   if(G.mode==='chips')G.s=G.r.scrollLeft;if(G.mode==='row'){G.b=openRow===G.r?-124:0;openRow=G.r}if(G.mode==='back')G.k=peel();if(G.mode==='seg')G.n=-1}
  if(G.mode==='switch')SWG.slide(G.r,dx);
  if(G.mode==='chips')G.r.scrollLeft=G.s-dx;
@@ -25,6 +26,7 @@ document.addEventListener('pointermove',e=>{const G=hand;if(!G||e.pointerId!==G.
  if(G.mode==='cal')G.r.lastElementChild.style.transform=`translateX(${dx}px)`;
  if(G.mode==='back'){const x=Math.max(0,dx);G.k.g.style.transform=`translateX(${x}px)`;view.style.transform=`translateX(${-28*(1-x/innerWidth)}%)`}});
 function done(e,yes){const G=hand;if(!G||e.pointerId!==G.id)return;hand=null;clearTimeout(G.hold);letgo(yes&&!G.mode);const dx=e.clientX-G.x,m=G.mode,sg=G.el.closest?.('.switch');if(sg)setTimeout(()=>SWG.free(sg));if(!m||m==='off')return;swiped=performance.now();
+ if(m==='note'){HANG.drop();if(yes&&!G.mv&&performance.now()-G.t<480&&G.r.isConnected)A.open(G.r);return}
  if(m==='menu'){if(G.hot&&yes){swiped=0;const h=G.hot;h.click();swiped=performance.now()}return}
  if(m==='switch'){const was=G.r.getAttribute('aria-checked')==='true',S=SWG.live.get(G.r),on=S?S.on:dx>0;if(S)S.on=yes?on:was;if(yes&&on!==was)A[G.r.dataset.a](G.r)}
  if(m==='seg'){const b=G.r.children[yes?G.n:[...G.r.children].findIndex(x=>x.getAttribute('aria-pressed')==='true')];if(b)A[b.dataset.a](b)}
@@ -35,12 +37,12 @@ function done(e,yes){const G=hand;if(!G||e.pointerId!==G.id)return;hand=null;cle
  if(m==='back')settle(G.k,Math.max(0,dx),yes&&(dx>innerWidth*.36||G.v>.45&&dx>24))}
 document.addEventListener('pointerup',e=>done(e,true));document.addEventListener('pointercancel',e=>done(e,false));
 /* once a gesture owns the finger, the page must not scroll under it */
-document.addEventListener('touchmove',e=>{if(hand&&/menu|row|back|switch|seg|cal/.test(hand.mode)&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(hand&&/menu|row|back|switch|seg|cal|note/.test(hand.mode)&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('dragstart',e=>e.preventDefault());
 addEventListener('scroll',()=>{if(openRow&&!hand)shutRow()},{passive:true});
 
 /* press and hold, or right-click: the thing lifts and its menu springs out of it */
-function popMenu(h){const i=byId(h.dataset.id);if(!i||ctx.open)return;buzz(18);const b=h.getBoundingClientRect(),n=h.cloneNode(true),up=b.top+b.height/2>innerHeight*.55;n.removeAttribute('data-f');n.querySelectorAll('.sa,.stamp').forEach(x=>x.remove());n.classList.remove('dn');n.querySelectorAll('.dn').forEach(x=>x.classList.remove('dn'));
+function popMenu(h){const i=byId(h.dataset.id);if(!i||ctx.open)return;buzz(18);const b=h.getBoundingClientRect(),n=h.cloneNode(true),up=b.top+b.height/2>innerHeight*.55;n.removeAttribute('data-f');const pp=n.querySelector('.paper');if(pp)pp.style.transform='';n.querySelectorAll('.sa,.stamp').forEach(x=>x.remove());n.classList.remove('dn');n.querySelectorAll('.dn').forEach(x=>x.classList.remove('dn'));
  const it=can(i).filter(a=>!(DL&&/^https:\/\/calendar\./.test(a[0]))).slice(0,6).map(doit(i,'')).join('');ctx.innerHTML=`<div class="veil"></div><div class="lift"></div><div class="menu" tabindex="-1" autofocus>${it}<button data-a="edit" data-id="${esc(i.id)}">${ic(IC.edit)}<span>Edit</span></button><hr><button class="bad" data-a="del" data-id="${esc(i.id)}">${ic(IC.trash)}<span>Delete</span></button></div>`;
  const l=ctx.querySelector('.lift'),m=ctx.querySelector('.menu');l.inert=true;l.append(n);ctx.showModal();const mh=m.offsetHeight,H=Math.min(b.height,innerHeight-mh-60);
  let y=clamp(b.top,16,innerHeight-H-16);if(up)y=Math.max(y,mh+28);else y=Math.min(y,innerHeight-mh-28-H);y=clamp(y,16,Math.max(16,innerHeight-H-16));
@@ -48,7 +50,7 @@ function popMenu(h){const i=byId(h.dataset.id);if(!i||ctx.open)return;buzz(18);c
  if(calm())return;ctx.querySelector('.veil').animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});l.animate([{transform:`translateY(${b.top-y}px) scale(.97)`},{transform:'none'}],SP.pop);m.animate([{transform:'scale(.2)',opacity:0},{opacity:1,offset:.3},{transform:'none',opacity:1}],SP.pop);[...m.children].forEach((c,k)=>move(c,[{opacity:0,transform:`translateY(${up?10:-10}px)`},{opacity:1,transform:'none'}],SP.soft,{delay:50+k*22}))}
 function shutMenu(){if(!ctx.open||ctx.dataset.out)return;const end=()=>{delete ctx.dataset.out;ctx.close();ctx.innerHTML=''};if(calm())return end();ctx.dataset.out=1;ctx.querySelector('.menu').animate([{},{transform:'scale(.3)',opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'});ctx.querySelector('.lift').animate([{},{opacity:0}],{duration:190,fill:'forwards'});ctx.querySelector('.veil').animate([{},{opacity:0}],{duration:190,fill:'forwards'}).finished.then(end,end)}
 ctx.addEventListener('cancel',e=>{e.preventDefault();shutMenu()});
-document.addEventListener('contextmenu',e=>{const h=e.target.closest?.('.swrow[data-id],.pin,.story,.card[data-id]');if(ctx.open||e.target.closest?.('.menu')){if(!e.target.closest('a'))e.preventDefault();return}if(h&&view.contains(h)){e.preventDefault();if(hand){clearTimeout(hand.hold);hand.mode='menu'}letgo();popMenu(h)}else if(e.target.closest?.('button,canvas,.hero'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{const h=e.target.closest?.('.swrow[data-id],.pin,.story,.card[data-id]');if(ctx.open||e.target.closest?.('.menu')){if(!e.target.closest('a'))e.preventDefault();return}if(h?.matches('.nt')&&hand&&!hand.mouse&&!calm()){e.preventDefault();return}if(h&&view.contains(h)){e.preventDefault();if(hand){clearTimeout(hand.hold);hand.mode='menu'}letgo();popMenu(h)}else if(e.target.closest?.('button,canvas,.hero'))e.preventDefault()});
 
 /* swipe the front card */
 
