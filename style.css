@@ -403,7 +403,7 @@ html:not([data-ai]) .ai-only,html:not([data-dl]) .dl-only,[data-dl] .no-dl{displ
 /* typing on a phone: the card slides up to the top and runs down behind the keyboard, so all of it can be scrolled */
 .up .sheet{top:auto;bottom:0;height:calc(100% - var(--off,0px) - var(--st,0px) - 10px);max-height:none;translate:0 0;align-content:start;padding-bottom:calc(var(--gap,46vh) + 24px);border-radius:36px 36px 0 0}
 /* the orb pouring into the card */
-.spell{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pour{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pico{position:absolute;left:0;top:0;width:44px;height:44px;z-index:5;pointer-events:none;color:color-mix(in srgb,var(--ink) calc(var(--ink2,0)*100%),#fff);filter:drop-shadow(0 1px 5px #0000002e)}
 .pico .ic{width:44px;height:44px;stroke-width:2.1}
 .hero.poured .orb{opacity:0}.hero.poured .cap{opacity:0}.hero .cap{transition:opacity .3s}
