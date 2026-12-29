@@ -21,7 +21,7 @@ const TABS=[
 const bar=$('#bar'), rowA=$('#bar>.tabs'), lens=$('.lens'), rowB=$('.lens .tabs');
 rowA.innerHTML=TABS.map(([t,n,i])=>`<button class="tab" data-t="${t}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${n}</span></button>`).join('');
 rowB.innerHTML=TABS.map(([t,n,i])=>`<div class="tab" style="--a:var(--${t})"><svg class="ic" viewBox="0 0 24 24">${i}</svg><span>${n}</span></div>`).join('');
-const B={p:0,v:0,to:0,l:0,lt:0,k:0,kv:0,kt:0,s:0,sv:0,raf:0,last:0,drag:false,on:-1};
+const B={p:0,v:0,to:0,l:0,lt:0,k:0,kv:0,kt:0,s:0,sv:0,raf:0,last:0,drag:false,on:-1,mv:false,x:0,g:0};
 function layBar(){
  const W=lerp(Math.min(innerWidth-28,430),274,B.k),H=lerp(66,52,B.k),iw=W-8,tw=iw/5,lw=tw+2,lh=H-8,cx=(B.p+.5)*tw;
  const st=clamp(Math.abs(B.v)*tw/3000,0,.34),sx=1+st+.17*B.l,sy=1-st*.5+.2*B.l,m=1+.2*B.l;
@@ -31,7 +31,7 @@ function layBar(){
  rowB.style.transform=`translate(${lw/2-cx*m/sx}px,${lh/2-H/2*m/sy}px) scale(${m/sx},${m/sy})`;
 }
 function tickBar(ts){const dt=clamp((ts-B.last)/1000||.016,.004,.034)/3;B.last=ts;
- for(let i=0;i<3;i++){const k=B.drag?1100:300,c=B.drag?58:24;B.v+=(k*(B.to-B.p)-c*B.v)*dt;B.p+=B.v*dt;B.l+=(B.lt-B.l)*Math.min(1,dt*(B.lt>B.l?20:11));B.kv+=(300*(B.kt-B.k)-29*B.kv)*dt;B.k+=B.kv*dt;B.sv+=(-420*B.s-20*B.sv)*dt;B.s+=B.sv*dt}
+ for(let i=0;i<3;i++){/* a tap always travels at the same speed, however long the finger stays down. only a pill that is really being dragged sticks to the finger, and it takes hold gently */B.g+=((B.drag&&B.mv?1:0)-B.g)*Math.min(1,dt*(B.mv?9:30));const k=300+800*B.g,c=24+34*B.g;B.v+=(k*(B.to-B.p)-c*B.v)*dt;B.p+=B.v*dt;B.l+=(B.lt-B.l)*Math.min(1,dt*(B.lt>B.l?20:11));B.kv+=(300*(B.kt-B.k)-29*B.kv)*dt;B.k+=B.kv*dt;B.sv+=(-420*B.s-20*B.sv)*dt;B.s+=B.sv*dt}
  if(!B.drag&&B.lt&&Math.abs(B.to-B.p)<.12)B.lt=0;
  layBar();
  const still=!B.drag&&Math.abs(B.to-B.p)<.001&&Math.abs(B.v)<.01&&B.l<.004&&!B.lt&&Math.abs(B.kt-B.k)<.002&&Math.abs(B.kv)<.02&&Math.abs(B.s)<.0005;
@@ -40,9 +40,9 @@ const wakeBar=()=>{if(calm()){B.p=B.to;B.k=B.kt;B.l=B.v=0;layBar();return}if(!B.
 function aim(i,first){B.to=i;if(first){B.p=i;layBar()}rowA.querySelectorAll('.tab').forEach((b,n)=>n===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(!first)[rowA,rowB].forEach(r=>{const e=r.children[i];e.classList.remove('go');void e.offsetWidth;e.classList.add('go')});if(!first&&!calm())B.lt=1;wakeBar()}
 const slot=e=>{const r=rowA.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width*5-.5,-.18,4.180)};
-bar.addEventListener('pointerdown',e=>{if(e.button)return;bar.setPointerCapture(e.pointerId);B.drag=true;B.lt=1;B.to=slot(e);B.on=Math.round(B.to);buzz(8);wakeBar()});
-bar.addEventListener('pointermove',e=>{if(!B.drag)return;B.to=slot(e);const n=Math.round(clamp(B.to,0,4));if(n!==B.on){B.on=n;buzz(6)}wakeBar()});
-const drop=(e,yes)=>{if(!B.drag)return;B.drag=false;const n=yes?Math.round(clamp(slot(e),0,4)):TABS.findIndex(t=>t[0]===tab);B.sv=.35;if(TABS[n][0]===tab){aim(n);go(tab)}else go(TABS[n][0])};
+bar.addEventListener('pointerdown',e=>{if(e.button)return;bar.setPointerCapture(e.pointerId);B.drag=true;B.mv=false;B.x=e.clientX;B.lt=1;B.to=B.on=Math.round(clamp(slot(e),0,4));buzz(8);wakeBar()});
+bar.addEventListener('pointermove',e=>{if(!B.drag||!B.mv&&Math.abs(e.clientX-B.x)<9)return;B.mv=true;B.to=slot(e);const n=Math.round(clamp(B.to,0,4));if(n!==B.on){B.on=n;buzz(6)}wakeBar()});
+const drop=(e,yes)=>{if(!B.drag)return;B.drag=false;const n=yes?B.mv?Math.round(clamp(slot(e),0,4)):B.on:TABS.findIndex(t=>t[0]===tab);B.mv=false;B.sv=.35;if(TABS[n][0]===tab){aim(n);go(tab)}else go(TABS[n][0])};
 bar.addEventListener('pointerup',e=>drop(e,true));bar.addEventListener('pointercancel',e=>drop(e,false));
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)go(b.dataset.t)});
 /* the bar gets out of the way going down and comes back going up */
