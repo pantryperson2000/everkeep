@@ -6,7 +6,7 @@ function notePin(i){const pc=own1(PAPER,i.pc,'butter'),[a,b]=NAILS[pc],t=i.note|
  return`<button class="pin nt" data-f="p${esc(i.id)}" data-a="open" data-id="${esc(i.id)}" aria-label="${esc(i.title)}, note"><span class="paper${pic?' pola':''}" ${padA(i)}><span class="face1" style="aspect-ratio:${pic?'1/1.14':r}">${pic?`<i class="shot">${IMG(pic)}</i><em>${esc(i.title)}</em>`:padS(i)}</span><i class="curl"></i></span><i class="nail" style="--n1:${a};--n2:${b}"></i></button>`}
 /* the grid, in real columns: a swinging note has to be able to cross into the next one */
 const WQ=[matchMedia('(min-width:1040px)'),matchMedia('(min-width:760px)')], cols=()=>WQ[0].matches?4:WQ[1].matches?3:2;
-const tallness=i=>i.kind==='note'?(mine(i)?1.14:(i.note||'').length>90||(i.note||'').split('\n').length>5?1.25:(i.note||'').length<28?.86:1)+.16:(tallOf(i)?4/3:({place:1.25,recipe:1,article:1.25,product:1})[i.kind]||.75)+.4+(i.title.length>20?.13:0);
+const tallness=i=>RL.on(i)&&!T(i)?RL.high(i):i.kind==='note'?(mine(i)?1.14:(i.note||'').length>90||(i.note||'').split('\n').length>5?1.25:(i.note||'').length<28?.86:1)+.16:(tallOf(i)?4/3:({place:1.25,recipe:1,article:1.25,product:1})[i.kind]||.75)+.4+(i.title.length>20?.13:0);
 function wallOf(l){const n=cols(),h=l.map(tallness);let lo=Math.max(...h),hi=h.reduce((a,b)=>a+b,0);const fit=m=>{let c=1,s=0;for(const x of h){if(s+x>m){c++;s=0}s+=x}return c<=n};for(let k=0;k<24;k++){const m=(lo+hi)/2;if(fit(m))hi=m;else lo=m}
  const out=[[]];let s=0;l.forEach((i,k)=>{if(s+h[k]>hi+1e-6&&out.length<n){out.push([]);s=0}out.at(-1).push(i);s+=h[k]});while(out.length<n)out.push([]);
  return`<div class="wall">${out.map(c=>`<div>${c.map(i=>pin(i).replace('class="pin','class="pin r')).join('')}</div>`).join('')}</div>`}
